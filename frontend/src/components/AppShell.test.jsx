@@ -10,8 +10,14 @@ describe('AppShell', () => {
         <p>Page content</p>
       </AppShell>,
     )
-    expect(screen.getByText('Marinus')).toBeInTheDocument()
+    expect(screen.getByText('Marinus Painting')).toBeInTheDocument()
     expect(screen.getByText('Job intake')).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('Page content')
+  })
+
+  it('marks the current section in the sidebar, like the dashboard', () => {
+    render(<AppShell title="Job intake" active="Projects" />)
+    expect(screen.getByText('Projects')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByText('Dashboard')).not.toHaveAttribute('aria-current')
   })
 })

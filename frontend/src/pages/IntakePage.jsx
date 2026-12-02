@@ -7,12 +7,12 @@ import Field from '../components/Field.jsx'
 // so the form can be connected to the API later without renaming anything.
 // TODO(SCRUM-26): replace hard-coded text with i18n keys.
 
-// Numbered section with a black rule on top: no cards, no shadows.
+// Numbered section with a hairline on top: quiet and minimal.
 function Section({ number, title, children }) {
   return (
-    <section className="border-t border-ink pt-6">
-      <h2 className="mb-8 flex items-baseline gap-4 text-sm font-bold tracking-heading uppercase">
-        <span className="text-muted">{number}</span>
+    <section className="border-t border-line pt-6">
+      <h2 className="mb-6 flex items-baseline gap-4 text-xs font-semibold tracking-heading uppercase">
+        <span className="text-accent">{number}</span>
         {title}
       </h2>
       {children}
@@ -46,10 +46,13 @@ export default function IntakePage() {
     )
 
   return (
-    <form className="flex flex-col gap-16" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className="flex flex-col gap-12 border border-line bg-white p-6 sm:p-10"
+      onSubmit={(e) => e.preventDefault()}
+    >
       <header>
-        <h1 className="text-2xl font-bold">New job intake</h1>
-        <p className="mt-3 text-sm text-muted">Capture the site, the rooms and the finish.</p>
+        <h1 className="text-3xl font-light tracking-tight">New job intake</h1>
+        <p className="mt-2 text-sm text-muted">Capture the site, the rooms and the finish.</p>
       </header>
 
       <Section number="01" title="Customer">
@@ -99,7 +102,7 @@ export default function IntakePage() {
                   <button
                     type="button"
                     onClick={() => removeArea(areaIndex)}
-                    className="focus-ring inline-flex min-h-11 items-center px-2 text-sm font-medium text-muted hover:text-danger"
+                    className="focus-ring inline-flex min-h-11 items-center px-2 text-sm text-muted hover:text-danger"
                   >
                     Remove
                   </button>
@@ -137,7 +140,7 @@ export default function IntakePage() {
                       type="checkbox"
                       name="included"
                       defaultChecked
-                      className="size-4 accent-ink"
+                      className="size-4 accent-accent"
                     />
                     Included in scope
                   </label>
@@ -147,7 +150,7 @@ export default function IntakePage() {
               <button
                 type="button"
                 onClick={() => addScopeItem(areaIndex)}
-                className="focus-ring mt-4 ml-5 inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline sm:ml-8"
+                className="focus-ring mt-4 ml-5 inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline sm:ml-8"
               >
                 + Add scope item
               </button>
@@ -157,7 +160,7 @@ export default function IntakePage() {
           <button
             type="button"
             onClick={addArea}
-            className="focus-ring min-h-11 border border-ink px-4 py-4 text-sm font-medium transition-colors hover:bg-ink hover:text-white"
+            className="focus-ring min-h-11 border border-ink px-5 py-3 text-xs font-medium tracking-heading uppercase transition-colors hover:bg-ink hover:text-white"
           >
             + Add area
           </button>
@@ -167,7 +170,7 @@ export default function IntakePage() {
       {/* Full-width button on phones, normal size on desktop */}
       <button
         type="submit"
-        className="focus-ring min-h-11 w-full bg-ink px-10 py-4 text-sm font-medium text-white transition-opacity hover:opacity-80 sm:w-auto sm:self-end"
+        className="focus-ring min-h-11 w-full bg-accent px-10 py-4 text-xs font-medium tracking-heading text-white uppercase transition-colors hover:bg-accent-dark sm:w-auto sm:self-end"
       >
         Save intake
       </button>

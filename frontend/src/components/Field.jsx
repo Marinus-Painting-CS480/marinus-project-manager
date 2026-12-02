@@ -1,6 +1,7 @@
 // A labeled form input. `as` lets the same component render an input, textarea or select.
 // `name` uses the backend's snake_case field name (see docs/DATA_MODEL.md).
-// Minimal style: small uppercase label, no box, just a hairline underneath that turns black on focus.
+// Minimal style: small uppercase label, no box, just a line underneath that turns black on focus.
+// Accessibility: muted label passes 4.5:1, the underline passes 3:1, and keyboard focus shows a ring.
 export default function Field({ label, name, as = 'input', className = '', children, ...props }) {
   const Tag = as
   return (
@@ -8,7 +9,7 @@ export default function Field({ label, name, as = 'input', className = '', child
       <span className="text-xs font-medium tracking-label text-muted uppercase">{label}</span>
       <Tag
         name={name}
-        className="rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-2 text-base placeholder:text-muted focus:border-ink focus-ring"
+        className="rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-2 text-base placeholder:text-muted focus:border-accent focus-ring"
         {...props}
       >
         {children}
