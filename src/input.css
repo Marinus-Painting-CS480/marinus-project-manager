@@ -29,3 +29,15 @@
   --radius-xl: 2px;
   --shadow-sm: none;
 }
+
+/* Job intake form (job-intake.html): underlined fields and a visible keyboard focus ring. */
+@layer components {
+  .field {
+    @apply w-full rounded-none border-0 border-b border-[#8a8a8a] bg-transparent px-0 py-2 text-base placeholder:text-slate-500 focus:border-slate-900;
+  }
+  .field:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 4px;
+  }
+}
