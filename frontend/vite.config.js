@@ -11,5 +11,13 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:8000',
     },
+  },  // Unit tests (npm test). jsdom = a fake browser so React components can render.
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    coverage: {
+      include: ['src/api/**', 'src/components/**', 'src/pages/**'],
+      thresholds: { lines: 70 },
+    },
   },
 })
