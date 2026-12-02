@@ -3,7 +3,6 @@
 /* Shared design tokens. Use these (e.g. bg-brand, text-brand-dark) instead of raw colors. */
 
 @theme {
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --color-brand: #164b3c;
   --color-brand-dark: #0f3529;
   --color-brand-light: #e6f0ec;
@@ -14,8 +13,8 @@
   --color-danger: #b91c1c;
   --color-muted: #5b6573; /* secondary text: 5.9:1 on white */
   --color-line-strong: #868f9c; /* input underlines: 3.3:1 on white */
-  --tracking-label: 0.2em;
-  --tracking-heading: 0.25em;
+  --tracking-label: 0.05em;
+  --tracking-heading: 0.1em;
 }
 
 /* Visible keyboard focus (instead of hiding the outline). */

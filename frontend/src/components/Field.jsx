@@ -5,7 +5,7 @@ export default function Field({ label, name, as = 'input', className = '', child
   const Tag = as
   return (
     <label className={`flex flex-col gap-2 ${className}`}>
-      <span className="text-xs tracking-label text-muted uppercase">{label}</span>
+      <span className="text-xs font-medium tracking-label text-muted uppercase">{label}</span>
       <Tag
         name={name}
         className="rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-2 text-base placeholder:text-muted focus:border-ink focus-ring"
