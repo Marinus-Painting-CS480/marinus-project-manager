@@ -23,7 +23,13 @@
 <header class="sticky top-0 z-10 border-b border-slate-900 bg-white">
     <div class="mx-auto flex max-w-3xl items-baseline justify-between px-5 py-5 sm:px-8">
         <a href="index.html" class="text-sm font-bold tracking-[0.25em] uppercase">Marinus</a>
-        <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Job intake</span>
+        <div class="flex items-center gap-6">
+            <span class="hidden text-xs tracking-[0.2em] text-slate-500 uppercase sm:inline">Job intake</span>
+            <div class="flex text-xs tracking-[0.2em]">
+                <button type="button" class="btn min-h-11 px-2 font-bold text-slate-900">EN</button>
+                <button type="button" class="btn min-h-11 px-2 text-slate-500">ES</button>
+            </div>
+        </div>
     </div>
 </header>
 
@@ -192,8 +198,12 @@
     </fieldset>
 </template>
 
+<script src="./i18n.js"></script>
 <script>
     // Each area holds its own list of scope items, like the React version.
+    // tr() returns the text in the chosen language (see i18n.js).
+    const i18n = window.marinusI18n;
+    const tr = (text) => (i18n ? i18n.t(text) : text);
     const areas = document.getElementById("areas");
     const areaTemplate = document.getElementById("area-template");
     const scopeItemTemplate = document.getElementById("scope-item-template");
@@ -203,16 +213,18 @@
     function renumber() {
         const allAreas = areas.querySelectorAll(".area");
         allAreas.forEach(function (area, i) {
-            area.querySelector(".area-label").textContent = "Area " + (i + 1);
+            area.querySelector(".area-label").textContent = tr("Area") + " " + (i + 1);
             area.querySelector(".remove-area").hidden = allAreas.length === 1;
             area.querySelectorAll(".scope-label").forEach(function (label, j) {
-                label.textContent = "Scope item " + (j + 1);
+                label.textContent = tr("Scope item") + " " + (j + 1);
             });
         });
     }
 
     function addScopeItem(area) {
-        area.querySelector(".scope-items").appendChild(scopeItemTemplate.content.cloneNode(true));
+        const item = scopeItemTemplate.content.firstElementChild.cloneNode(true);
+        area.querySelector(".scope-items").appendChild(item);
+        if (i18n) i18n.translate(item);
         renumber();
     }
 
@@ -226,6 +238,7 @@
             renumber();
         });
         areas.appendChild(area);
+        if (i18n) i18n.translate(area);
         addScopeItem(area);
     }
 
@@ -235,6 +248,9 @@
     document.getElementById("intake-form").addEventListener("submit", function (event) {
         event.preventDefault();
     });
+
+    // When EN / ES changes, renumber again so "Area 1" / "Área 1" uses the new language.
+    document.addEventListener("marinus:lang", renumber);
 
     addArea(); // start with one area and one scope item
 </script>
