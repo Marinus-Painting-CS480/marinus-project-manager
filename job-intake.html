@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Job Intake | Marinus Painting</title>
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./dist/output.css">
+</head>
+
+<!--
+  Job intake (Fernanda's design, SCRUM-9 / SCRUM-25 / SCRUM-44).
+  Same screen as the React page in frontend/src/pages/IntakePage.jsx, so the dashboard's
+  "+ New Project" opens the full form: customer, job site, and areas with their scope items and finishes.
+  Field names follow docs/DATA_MODEL.md (customers, projects, areas, scope_items) so the form can be
+  connected to the API later without renaming anything. Nothing is saved yet.
+-->
+<body class="bg-white text-slate-900 antialiased">
+
+<header class="sticky top-0 z-10 border-b border-slate-900 bg-white">
+    <div class="mx-auto flex max-w-3xl items-baseline justify-between px-5 py-5 sm:px-8">
+        <a href="index.html" class="text-sm font-bold tracking-[0.25em] uppercase">Marinus</a>
+        <div class="flex items-center gap-6">
+            <span class="hidden text-xs tracking-[0.2em] text-slate-500 uppercase sm:inline">Job intake</span>
+            <div class="flex text-xs tracking-[0.2em]">
+                <button type="button" class="btn min-h-11 px-2 font-bold text-slate-900">EN</button>
+                <button type="button" class="btn min-h-11 px-2 text-slate-500">ES</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-16">
+
+    <a href="index.html"
+       class="btn mb-10 inline-flex min-h-11 items-center text-xs tracking-[0.2em] text-slate-500 uppercase underline-offset-4 hover:underline">
+        ← Dashboard
+    </a>
+
+    <form id="intake-form" class="flex flex-col gap-16">
+
+        <header>
+            <h1 class="text-4xl font-light tracking-tight sm:text-5xl">New job intake</h1>
+            <p class="mt-3 text-sm text-slate-500">Capture the site, the rooms and the finish.</p>
+        </header>
+
+        <!-- 01 Customer -->
+        <section class="border-t border-slate-900 pt-6">
+            <h2 class="mb-8 flex items-baseline gap-4 text-xs font-bold tracking-[0.25em] uppercase">
+                <span class="text-slate-500">01</span>Customer
+            </h2>
+            <div class="grid gap-8 sm:grid-cols-2">
+                <label class="flex flex-col gap-2 sm:col-span-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Customer name</span>
+                    <input name="name" class="field">
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Phone</span>
+                    <input name="phone" type="tel" class="field">
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Email</span>
+                    <input name="email" type="email" class="field">
+                </label>
+            </div>
+        </section>
+
+        <!-- 02 Job site -->
+        <section class="border-t border-slate-900 pt-6">
+            <h2 class="mb-8 flex items-baseline gap-4 text-xs font-bold tracking-[0.25em] uppercase">
+                <span class="text-slate-500">02</span>Job site
+            </h2>
+            <div class="grid gap-8 sm:grid-cols-2">
+                <label class="flex flex-col gap-2 sm:col-span-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Job title</span>
+                    <input name="title" class="field">
+                </label>
+                <label class="flex flex-col gap-2 sm:col-span-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Site address</span>
+                    <input name="site_address" class="field">
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Type</span>
+                    <select name="type" class="field">
+                        <option value="interior">Interior</option>
+                        <option value="exterior">Exterior</option>
+                        <option value="both">Interior and exterior</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Estimate due date</span>
+                    <input name="estimate_due_date" type="date" class="field">
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Requested start date</span>
+                    <input name="requested_start_date" type="date" class="field">
+                </label>
+                <label class="flex flex-col gap-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Requested end date</span>
+                    <input name="requested_end_date" type="date" class="field">
+                </label>
+                <label class="flex flex-col gap-2 sm:col-span-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Important instructions</span>
+                    <textarea name="important_instructions" rows="2" class="field"></textarea>
+                </label>
+                <label class="flex flex-col gap-2 sm:col-span-2">
+                    <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Notes</span>
+                    <textarea name="notes" rows="3" class="field"></textarea>
+                </label>
+            </div>
+        </section>
+
+        <!-- 03 Areas and scope -->
+        <section class="border-t border-slate-900 pt-6">
+            <h2 class="mb-8 flex items-baseline gap-4 text-xs font-bold tracking-[0.25em] uppercase">
+                <span class="text-slate-500">03</span>Areas and scope
+            </h2>
+            <div class="flex flex-col gap-12">
+                <div id="areas" class="flex flex-col gap-12"></div>
+                <button type="button" id="add-area"
+                        class="btn min-h-11 border border-slate-900 px-4 py-4 text-xs tracking-[0.25em] uppercase transition-colors hover:bg-slate-900 hover:text-white">
+                    + Add area
+                </button>
+            </div>
+        </section>
+
+        <!-- Full-width button on phones, normal size on desktop -->
+        <button type="submit"
+                class="btn min-h-11 w-full bg-slate-900 px-10 py-4 text-xs tracking-[0.25em] text-white uppercase transition-opacity hover:opacity-80 sm:w-auto sm:self-end">
+            Save intake
+        </button>
+    </form>
+</main>
+
+<!-- One area: a name, its scope items, and a button to add more items -->
+<template id="area-template">
+    <div class="area">
+        <div class="flex items-end gap-4">
+            <label class="flex flex-1 flex-col gap-2">
+                <span class="area-label text-xs tracking-[0.2em] text-slate-500 uppercase">Area 1</span>
+                <input name="area_name" placeholder="e.g. Living room, Front exterior" class="field">
+            </label>
+            <button type="button"
+                    class="remove-area btn inline-flex min-h-11 items-center px-2 text-xs tracking-[0.2em] text-slate-500 uppercase hover:text-red-700">
+                Remove
+            </button>
+        </div>
+        <div class="scope-items"></div>
+        <button type="button"
+                class="add-scope-item btn mt-4 ml-5 inline-flex min-h-11 items-center text-xs tracking-[0.2em] uppercase underline-offset-4 hover:underline sm:ml-8">
+            + Add scope item
+        </button>
+    </div>
+</template>
+
+<!-- One scope item: what to paint and the finish -->
+<template id="scope-item-template">
+    <fieldset class="mt-8 grid gap-x-8 gap-y-6 border-l border-slate-200 pl-5 sm:grid-cols-2 sm:pl-8">
+        <legend class="scope-label mb-4 text-xs tracking-[0.2em] text-slate-500 uppercase">Scope item 1</legend>
+        <label class="flex flex-col gap-2 sm:col-span-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Description</span>
+            <input name="description" placeholder="e.g. Walls and ceiling" class="field">
+        </label>
+        <label class="flex flex-col gap-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Prep</span>
+            <input name="prep" class="field">
+        </label>
+        <label class="flex flex-col gap-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Products</span>
+            <input name="products" class="field">
+        </label>
+        <label class="flex flex-col gap-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Color</span>
+            <input name="color" class="field">
+        </label>
+        <label class="flex flex-col gap-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Sheen</span>
+            <select name="sheen" class="field">
+                <option value="">Select…</option>
+                <option value="flat">Flat</option>
+                <option value="eggshell">Eggshell</option>
+                <option value="satin">Satin</option>
+                <option value="semi_gloss">Semi-gloss</option>
+                <option value="gloss">Gloss</option>
+            </select>
+        </label>
+        <label class="flex flex-col gap-2">
+            <span class="text-xs tracking-[0.2em] text-slate-500 uppercase">Dimensions</span>
+            <input name="dimensions" placeholder="e.g. 12 x 14 ft" class="field">
+        </label>
+        <label class="flex min-h-11 items-center gap-3 text-sm sm:self-end">
+            <input type="checkbox" name="included" checked class="size-4 accent-slate-900">
+            Included in scope
+        </label>
+    </fieldset>
+</template>
+
+<script src="./i18n.js"></script>
+<script>
+    // Each area holds its own list of scope items, like the React version.
+    // tr() returns the text in the chosen language (see i18n.js).
+    const i18n = window.marinusI18n;
+    const tr = (text) => (i18n ? i18n.t(text) : text);
+    const areas = document.getElementById("areas");
+    const areaTemplate = document.getElementById("area-template");
+    const scopeItemTemplate = document.getElementById("scope-item-template");
+
+    // Keep the numbers (Area 1, Area 2… / Scope item 1, 2…) in order,
+    // and only show "Remove" when there is more than one area.
+    function renumber() {
+        const allAreas = areas.querySelectorAll(".area");
+        allAreas.forEach(function (area, i) {
+            area.querySelector(".area-label").textContent = tr("Area") + " " + (i + 1);
+            area.querySelector(".remove-area").hidden = allAreas.length === 1;
+            area.querySelectorAll(".scope-label").forEach(function (label, j) {
+                label.textContent = tr("Scope item") + " " + (j + 1);
+            });
+        });
+    }
+
+    function addScopeItem(area) {
+        const item = scopeItemTemplate.content.firstElementChild.cloneNode(true);
+        area.querySelector(".scope-items").appendChild(item);
+        if (i18n) i18n.translate(item);
+        renumber();
+    }
+
+    function addArea() {
+        const area = areaTemplate.content.firstElementChild.cloneNode(true);
+        area.querySelector(".add-scope-item").addEventListener("click", function () {
+            addScopeItem(area);
+        });
+        area.querySelector(".remove-area").addEventListener("click", function () {
+            area.remove();
+            renumber();
+        });
+        areas.appendChild(area);
+        if (i18n) i18n.translate(area);
+        addScopeItem(area);
+    }
+
+    document.getElementById("add-area").addEventListener("click", addArea);
+
+    // Nothing is saved yet: stop the page from reloading.
+    document.getElementById("intake-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+    // When EN / ES changes, renumber again so "Area 1" / "Área 1" uses the new language.
+    document.addEventListener("marinus:lang", renumber);
+
+    addArea(); // start with one area and one scope item
+</script>
+</body>
+</html>
