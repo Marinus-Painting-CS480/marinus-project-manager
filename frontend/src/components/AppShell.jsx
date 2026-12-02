@@ -1,13 +1,24 @@
-// App shell: the frame every page sits in. Same layout as the dashboard so the app looks like one product:
-// black sidebar with the logo and navigation, a white top bar, and the page on a light gray background.
-// Mobile-first: on phones the sidebar is hidden and the top bar shows the logo; from md (768px) up the
-// sidebar appears.
-// TODO(SCRUM-26): replace hard-coded text with i18n keys once English/Spanish setup lands.
+// App shell: the frame every signed-in page sits in. Same layout as the dashboard so the app looks
+// like one product: black sidebar with the logo and navigation, a white top bar, and the page on a
+// light gray background. Mobile-first: on phones the sidebar is hidden and the top bar shows the
+// logo; from md (768px) up the sidebar appears.
+// The menu depends on the role (office vs. field). That's only convenience: the server enforces
+// permissions.
+import { useTranslation } from 'react-i18next'
+
+import { isOffice, useCurrentUser, useLogout } from '../api/useAuth.js'
+import LanguageSwitch from './LanguageSwitch.jsx'
 import Logo from './Logo.jsx'
 
-const NAV_ITEMS = ['Dashboard', 'Projects', 'Estimates', 'Work Orders', 'Customers']
+const OFFICE_NAV = ['dashboard', 'projects', 'estimates', 'workOrders', 'customers']
+const FIELD_NAV = ['workOrders']
 
-export default function AppShell({ title, active = 'Projects', children }) {
+export default function AppShell({ title, active = 'projects', children }) {
+  const { t } = useTranslation()
+  const { data: user } = useCurrentUser()
+  const logout = useLogout()
+  const navItems = isOffice(user) ? OFFICE_NAV : FIELD_NAV
+
   return (
     <div className="flex min-h-dvh bg-surface">
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar text-white md:flex">
@@ -16,13 +27,13 @@ export default function AppShell({ title, active = 'Projects', children }) {
           <div>
             <p className="text-lg leading-none font-semibold tracking-heading uppercase">Marinus</p>
             <p className="mt-1.5 text-xs tracking-label text-sidebar-muted uppercase">
-              Painting Studio
+              {t('brand.tagline')}
             </p>
           </div>
         </div>
 
-        <nav aria-label="Main" className="flex-1 space-y-1 px-4 py-6">
-          {NAV_ITEMS.map((item) => (
+        <nav aria-label={t('nav.label')} className="flex-1 space-y-1 px-4 py-6">
+          {navItems.map((item) => (
             <span
               key={item}
               aria-current={item === active ? 'page' : undefined}
@@ -32,23 +43,42 @@ export default function AppShell({ title, active = 'Projects', children }) {
                   : 'border-transparent text-sidebar-muted'
               }`}
             >
-              {item}
+              {t(`nav.${item}`)}
             </span>
           ))}
         </nav>
 
         <p className="border-t border-white/10 p-4 text-xs text-sidebar-muted">
-          Marinus Painting © 2026
+          {t('brand.name')} © 2026
         </p>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-white px-5 py-4 sm:px-8">
+        {/* On narrow phones the title keeps its room and the controls wrap to a second row. */}
+        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-white px-5 py-4 sm:px-8">
           {/* On phones the sidebar is hidden, so the logo moves up here */}
           <Logo className="size-8 shrink-0 md:hidden" />
-          <div>
-            <p className="text-xs tracking-label text-muted uppercase">Marinus Painting</p>
-            <p className="text-xl font-semibold">{title}</p>
+          <div className="min-w-0 flex-1 basis-40">
+            <p className="text-xs tracking-label text-muted uppercase">{t('brand.name')}</p>
+            <p className="truncate text-xl font-semibold">{title}</p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            {user && (
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-medium">{user.name || user.email}</p>
+                <p className="text-xs text-muted">{t(`roles.${user.role}`)}</p>
+              </div>
+            )}
+            <LanguageSwitch />
+            <button
+              type="button"
+              onClick={() => logout.mutate()}
+              disabled={logout.isPending}
+              className="focus-ring min-h-11 shrink-0 border border-ink px-3 text-xs font-medium tracking-label uppercase transition-colors hover:bg-ink hover:text-white disabled:opacity-60 sm:px-4"
+            >
+              {logout.isPending ? t('auth.loggingOut') : t('auth.logout')}
+            </button>
           </div>
         </header>
 

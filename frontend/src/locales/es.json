@@ -1,0 +1,51 @@
+{
+  "brand": {
+    "name": "Marinus Painting",
+    "tagline": "Estudio de pintura"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "serverDown": "No se puede conectar con el servidor. Revisa tu conexión y vuelve a cargar la página."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "nav": {
+    "label": "Principal",
+    "dashboard": "Panel",
+    "projects": "Proyectos",
+    "estimates": "Presupuestos",
+    "workOrders": "Órdenes de trabajo",
+    "customers": "Clientes"
+  },
+  "pages": {
+    "intake": "Registro de trabajo"
+  },
+  "roles": {
+    "owner": "Dueño",
+    "estimator": "Estimador",
+    "employee": "Pintor",
+    "subcontractor": "Subcontratista"
+  },
+  "auth": {
+    "logout": "Cerrar sesión",
+    "loggingOut": "Cerrando sesión…"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "subtitle": "Usa el correo y la contraseña que te dio la oficina.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "submitting": "Iniciando sesión…",
+    "help": "¿Olvidaste tu contraseña? Pide a la oficina que la restablezca.",
+    "errors": {
+      "emailRequired": "Escribe tu correo.",
+      "emailInvalid": "Escribe un correo válido, como nombre@ejemplo.com.",
+      "passwordRequired": "Escribe tu contraseña.",
+      "invalid": "El correo y la contraseña no coinciden. Inténtalo de nuevo.",
+      "tooMany": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+      "generic": "Algo salió mal. Inténtalo de nuevo en un momento."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "brand": {
+    "name": "Marinus Painting",
+    "tagline": "Painting Studio"
+  },
+  "common": {
+    "loading": "Loading…",
+    "serverDown": "Can't reach the server. Check your connection and reload the page."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "label": "Main",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "estimates": "Estimates",
+    "workOrders": "Work Orders",
+    "customers": "Customers"
+  },
+  "pages": {
+    "intake": "Job intake"
+  },
+  "roles": {
+    "owner": "Owner",
+    "estimator": "Estimator",
+    "employee": "Painter",
+    "subcontractor": "Subcontractor"
+  },
+  "auth": {
+    "logout": "Log out",
+    "loggingOut": "Logging out…"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use the email and password the office gave you.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "help": "Forgot your password? Ask the office to reset it.",
+    "errors": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "invalid": "That email and password don't match. Try again.",
+      "tooMany": "Too many tries. Wait a minute, then try again.",
+      "generic": "Something went wrong. Try again in a moment."
+    }
+  }
+}
