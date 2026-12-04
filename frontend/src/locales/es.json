@@ -5,7 +5,9 @@
   },
   "common": {
     "loading": "Cargando…",
-    "serverDown": "No se puede conectar con el servidor. Revisa tu conexión y vuelve a cargar la página."
+    "serverDown": "No se puede conectar con el servidor. Revisa tu conexión y vuelve a cargar la página.",
+    "loadError": "No se pudo cargar. Vuelve a cargar la página para intentarlo de nuevo.",
+    "officeOnly": "Esta página es para la oficina (dueños y estimadores)."
   },
   "language": {
     "label": "Idioma"
@@ -19,7 +21,189 @@
     "customers": "Clientes"
   },
   "pages": {
-    "intake": "Registro de trabajo"
+    "dashboard": "Panel",
+    "intake": "Registro de trabajo",
+    "projects": "Proyectos",
+    "estimates": "Presupuestos",
+    "estimate": "Presupuesto",
+    "workOrders": "Órdenes de trabajo",
+    "customers": "Clientes"
+  },
+  "projects": {
+    "title": "Todos los proyectos",
+    "intro": "Todos los proyectos de pintura, del más reciente al más antiguo.",
+    "listTitle": "Proyectos",
+    "listIntro": "Abre el presupuesto de un proyecto desde la última columna.",
+    "openEstimate": "Abrir presupuesto",
+    "cards": {
+      "total": "Total de proyectos",
+      "totalNote": "Incluye borradores y cancelados"
+    },
+    "columns": {
+      "project": "Proyecto",
+      "customer": "Cliente",
+      "location": "Ubicación",
+      "status": "Estado",
+      "action": "Acción"
+    }
+  },
+  "estimates": {
+    "title": "Presupuestos",
+    "intro": "Proyectos que necesitan presupuesto o esperan la respuesta del cliente.",
+    "queueTitle": "Cola de presupuestos",
+    "queueIntro": "Primero los que vencen antes.",
+    "empty": "No hay nada que presupuestar por ahora.",
+    "columns": {
+      "due": "Vence el presupuesto"
+    }
+  },
+  "estimate": {
+    "title": "Presupuesto",
+    "intro": "El proyecto, las líneas del presupuesto y los totales.",
+    "back": "Volver a presupuestos",
+    "projectInfo": "Información del proyecto",
+    "notStartedTitle": "Todavía no hay presupuesto",
+    "notStartedNote": "Empieza el presupuesto para cargar una línea por cada parte del trabajo incluida.",
+    "draftNote": "Este proyecto todavía es un borrador. Primero envíalo para presupuesto.",
+    "start": "Empezar presupuesto",
+    "startError": "No se pudo empezar el presupuesto. Vuelve a cargar la página e inténtalo de nuevo.",
+    "itemsTitle": "Líneas del presupuesto",
+    "itemsIntro": "Trabajo de pintura y precios. El servidor calcula los totales.",
+    "noItems": "Este presupuesto todavía no tiene líneas.",
+    "optional": "Opcional",
+    "summaryTitle": "Resumen del presupuesto",
+    "tier": "Nivel de calidad",
+    "noTier": "Sin elegir",
+    "baseTotal": "Precio base",
+    "optionalTotal": "Opcionales",
+    "contractTotal": "Total del contrato",
+    "proposalsTitle": "Propuestas enviadas",
+    "noProposals": "Todavía no se ha enviado ninguna propuesta.",
+    "version": "Versión {{version}}",
+    "columns": {
+      "area": "Área",
+      "description": "Descripción",
+      "quantity": "Cant.",
+      "unitPrice": "Precio unitario",
+      "amount": "Importe"
+    }
+  },
+  "workOrders": {
+    "title": "Órdenes de trabajo",
+    "intro": "Trabajos de pintura asignados e instrucciones para las cuadrillas.",
+    "listTitle": "Todas las órdenes de trabajo",
+    "listIntro": "Abre una orden de trabajo para ver los detalles, el trabajo y las fotos.",
+    "empty": "Todavía no hay órdenes de trabajo. Se crea una cuando un cliente aprueba una propuesta.",
+    "number": "OT-{{id}}",
+    "jobDetails": "Detalles del trabajo",
+    "projectType": "Tipo de proyecto",
+    "tier": "Nivel de calidad",
+    "crew": "Cuadrilla",
+    "inCharge": "encargado",
+    "notAssigned": "Sin asignar",
+    "startDate": "Fecha de inicio",
+    "schedulePending": "Fecha por confirmar",
+    "workingDays": "Días de trabajo",
+    "deadline": "Terminar antes del",
+    "workWindow": "Horario de trabajo",
+    "instructions": "Instrucciones importantes",
+    "noInstructions": "Sin instrucciones especiales.",
+    "scope": "Trabajo acordado",
+    "excluded": "No incluido",
+    "photos": "Fotos del trabajo",
+    "photo": "Foto del trabajo",
+    "cards": {
+      "total": "Total de órdenes",
+      "totalNote": "Todos los trabajos, abiertos y terminados",
+      "open": "Abiertas",
+      "completed": "Terminadas",
+      "completedNote": "Trabajos terminados"
+    }
+  },
+  "customers": {
+    "title": "Clientes",
+    "intro": "Todas las personas para las que la oficina ha registrado un trabajo.",
+    "listTitle": "Todos los clientes",
+    "listIntro": "Los clientes nuevos se agregan desde el registro de trabajo.",
+    "search": "Buscar por nombre, correo o teléfono",
+    "empty": "Todavía no hay clientes.",
+    "noMatches": "Ningún cliente coincide con esa búsqueda.",
+    "count_one": "{{count}} cliente",
+    "count_other": "{{count}} clientes",
+    "limited": "Se muestran los primeros {{count}}. Busca para reducir la lista.",
+    "columns": {
+      "name": "Nombre",
+      "email": "Correo",
+      "phone": "Teléfono"
+    }
+  },
+  "workOrderStatus": {
+    "awaiting_assignment": "Por asignar",
+    "scheduled": "Programada",
+    "in_progress": "En curso",
+    "completed": "Terminada"
+  },
+  "proposalStatus": {
+    "sent": "Enviada",
+    "approved": "Aprobada",
+    "revoked": "Anulada",
+    "superseded": "Reemplazada"
+  },
+  "proposal": {
+    "title": "Propuesta de pintura",
+    "preparedFor": "Preparada para {{name}}",
+    "total": "Precio total",
+    "optionalExtra": "Opcionales: {{amount}} más",
+    "tier": "Calidad: {{name}}",
+    "scope": "Trabajo incluido",
+    "optionalTitle": "Opcionales",
+    "optionalIntro": "No están incluidos en el total. Puedes agregarlos al aprobar.",
+    "exclusions": "No incluido",
+    "terms": "Condiciones",
+    "approve": "✓ Aprobar y firmar",
+    "requestChanges": "Pedir cambios",
+    "comingSoon": "Pronto podrás aprobar y firmar en línea. Para aprobar, comunícate con Marinus Painting.",
+    "signed": "Aprobada y firmada por {{name}} el {{date}} por {{amount}}.",
+    "errors": {
+      "invalid": "Este enlace no es válido. Revisa que copiaste el enlace completo.",
+      "closed": "Esta propuesta ya no está disponible. Pide un enlace nuevo a Marinus Painting."
+    }
+  },
+  "dashboard": {
+    "welcome": "Hola de nuevo, {{name}}",
+    "overview": "Resumen de proyectos",
+    "intro": "Administra tus proyectos de pintura, presupuestos y órdenes de trabajo en un solo lugar.",
+    "introField": "Los trabajos que tienes asignados.",
+    "loadError": "Algunos números no se pudieron cargar. Vuelve a cargar la página para intentarlo de nuevo.",
+    "newProject": "+ Nuevo proyecto",
+    "cards": {
+      "active": "Proyectos activos",
+      "activeNote": "Proyectos abiertos, del registro a la aprobación",
+      "awaitingCustomer": "Presupuestos pendientes",
+      "awaitingCustomerNote": "Propuestas esperando al cliente",
+      "workOrders": "Órdenes de trabajo",
+      "workOrdersNote": "Trabajos abiertos para las cuadrillas",
+      "myWorkOrdersNote": "Trabajos abiertos asignados a ti"
+    },
+    "recent": {
+      "title": "Proyectos recientes",
+      "subtitle": "Un vistazo rápido a los últimos proyectos.",
+      "empty": "Todavía no hay proyectos. Empieza uno con Nuevo proyecto.",
+      "overdue": "Presupuesto atrasado"
+    }
+  },
+  "projectStatus": {
+    "draft": "Borrador",
+    "waiting_for_estimate": "Esperando presupuesto",
+    "estimating": "En presupuesto",
+    "proposal_sent": "Propuesta enviada",
+    "approved": "Aprobado",
+    "cancelled": "Cancelado"
+  },
+  "projectType": {
+    "interior": "Interior",
+    "exterior": "Exterior",
+    "both": "Interior y exterior"
   },
   "roles": {
     "owner": "Dueño",

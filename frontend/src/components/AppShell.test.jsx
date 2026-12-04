@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -40,9 +40,32 @@ describe('AppShell', () => {
     }
   })
 
-  it('gives painters and subcontractors only their work orders', () => {
+  it('links the menu items that have a page, and leaves the rest as labels', () => {
+    renderWithProviders(<AppShell title="Job intake" />, { user: officeUser })
+    const menu = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+    expect(within(menu).getByRole('link', { name: 'Projects' })).toHaveAttribute(
+      'href',
+      '/projects',
+    )
+    expect(within(menu).getByRole('link', { name: 'Estimates' })).toHaveAttribute(
+      'href',
+      '/estimates',
+    )
+    expect(within(menu).getByRole('link', { name: 'Work Orders' })).toHaveAttribute(
+      'href',
+      '/work-orders',
+    )
+    expect(within(menu).getByRole('link', { name: 'Customers' })).toHaveAttribute(
+      'href',
+      '/customers',
+    )
+  })
+
+  it('gives painters and subcontractors only the dashboard and their work orders', () => {
     renderWithProviders(<AppShell title="Work orders" active="workOrders" />, { user: fieldUser })
     const menu = screen.getByRole('navigation', { name: 'Main' })
+    expect(menu).toHaveTextContent('Dashboard')
     expect(menu).toHaveTextContent('Work Orders')
     expect(menu).not.toHaveTextContent('Estimates')
     expect(menu).not.toHaveTextContent('Customers')

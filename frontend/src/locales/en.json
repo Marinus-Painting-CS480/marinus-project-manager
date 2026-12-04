@@ -5,7 +5,9 @@
   },
   "common": {
     "loading": "Loading…",
-    "serverDown": "Can't reach the server. Check your connection and reload the page."
+    "serverDown": "Can't reach the server. Check your connection and reload the page.",
+    "loadError": "This couldn't load. Reload the page to try again.",
+    "officeOnly": "This page is for the office (owners and estimators)."
   },
   "language": {
     "label": "Language"
@@ -19,7 +21,189 @@
     "customers": "Customers"
   },
   "pages": {
-    "intake": "Job intake"
+    "dashboard": "Dashboard",
+    "intake": "Job intake",
+    "projects": "Projects",
+    "estimates": "Estimates",
+    "estimate": "Estimate",
+    "workOrders": "Work orders",
+    "customers": "Customers"
+  },
+  "projects": {
+    "title": "All projects",
+    "intro": "Every painting project, newest first.",
+    "listTitle": "Projects",
+    "listIntro": "Open a project's estimate from the last column.",
+    "openEstimate": "Open estimate",
+    "cards": {
+      "total": "Total projects",
+      "totalNote": "Including drafts and cancelled"
+    },
+    "columns": {
+      "project": "Project",
+      "customer": "Customer",
+      "location": "Location",
+      "status": "Status",
+      "action": "Action"
+    }
+  },
+  "estimates": {
+    "title": "Estimates",
+    "intro": "Projects that need an estimate or are waiting for the customer.",
+    "queueTitle": "Estimate queue",
+    "queueIntro": "Earliest due date first.",
+    "empty": "Nothing to estimate right now.",
+    "columns": {
+      "due": "Estimate due"
+    }
+  },
+  "estimate": {
+    "title": "Estimate",
+    "intro": "The project, its estimate lines and the totals.",
+    "back": "Back to estimates",
+    "projectInfo": "Project information",
+    "notStartedTitle": "No estimate yet",
+    "notStartedNote": "Start the estimate to load one line for each included scope item.",
+    "draftNote": "This project is still a draft. Submit it for estimate first.",
+    "start": "Start estimate",
+    "startError": "The estimate couldn't be started. Reload the page and try again.",
+    "itemsTitle": "Estimate items",
+    "itemsIntro": "Painting work and prices. Totals are calculated by the server.",
+    "noItems": "This estimate has no lines yet.",
+    "optional": "Optional",
+    "summaryTitle": "Estimate summary",
+    "tier": "Quality tier",
+    "noTier": "Not chosen yet",
+    "baseTotal": "Base price",
+    "optionalTotal": "Optional items",
+    "contractTotal": "Contract total",
+    "proposalsTitle": "Proposals sent",
+    "noProposals": "No proposal sent yet.",
+    "version": "Version {{version}}",
+    "columns": {
+      "area": "Area",
+      "description": "Description",
+      "quantity": "Qty",
+      "unitPrice": "Unit price",
+      "amount": "Amount"
+    }
+  },
+  "workOrders": {
+    "title": "Work orders",
+    "intro": "Assigned painting jobs and crew instructions.",
+    "listTitle": "All work orders",
+    "listIntro": "Open a work order to see its details, scope and photos.",
+    "empty": "No work orders yet. One is created when a customer approves a proposal.",
+    "number": "WO-{{id}}",
+    "jobDetails": "Job details",
+    "projectType": "Project type",
+    "tier": "Quality tier",
+    "crew": "Crew",
+    "inCharge": "in charge",
+    "notAssigned": "Not assigned yet",
+    "startDate": "Start date",
+    "schedulePending": "Schedule pending",
+    "workingDays": "Working days",
+    "deadline": "Finish by",
+    "workWindow": "Work hours",
+    "instructions": "Important instructions",
+    "noInstructions": "No special instructions.",
+    "scope": "Agreed scope",
+    "excluded": "Not included",
+    "photos": "Job photos",
+    "photo": "Job photo",
+    "cards": {
+      "total": "Total work orders",
+      "totalNote": "All jobs, open and completed",
+      "open": "Open",
+      "completed": "Completed",
+      "completedNote": "Finished jobs"
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "intro": "Everyone the office has taken a job for.",
+    "listTitle": "All customers",
+    "listIntro": "New customers are added through the job intake form.",
+    "search": "Search by name, email or phone",
+    "empty": "No customers yet.",
+    "noMatches": "No customers match that search.",
+    "count_one": "{{count}} customer",
+    "count_other": "{{count}} customers",
+    "limited": "Showing the first {{count}}. Search to narrow the list.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
+    }
+  },
+  "workOrderStatus": {
+    "awaiting_assignment": "Awaiting assignment",
+    "scheduled": "Scheduled",
+    "in_progress": "In progress",
+    "completed": "Completed"
+  },
+  "proposalStatus": {
+    "sent": "Sent",
+    "approved": "Approved",
+    "revoked": "Revoked",
+    "superseded": "Replaced"
+  },
+  "proposal": {
+    "title": "Painting proposal",
+    "preparedFor": "Prepared for {{name}}",
+    "total": "Total price",
+    "optionalExtra": "Optional items: {{amount}} more",
+    "tier": "Quality: {{name}}",
+    "scope": "Scope of work",
+    "optionalTitle": "Optional items",
+    "optionalIntro": "Not included in the total. You can add them when you approve.",
+    "exclusions": "Not included",
+    "terms": "Terms",
+    "approve": "✓ Approve and sign",
+    "requestChanges": "Request changes",
+    "comingSoon": "Online approval and signing are coming soon. To approve, contact Marinus Painting.",
+    "signed": "Approved and signed by {{name}} on {{date}} for {{amount}}.",
+    "errors": {
+      "invalid": "This link isn't valid. Check that you copied the whole link.",
+      "closed": "This proposal is no longer available. Ask Marinus Painting for a new link."
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}",
+    "overview": "Project overview",
+    "intro": "Manage your painting projects, estimates and work orders in one place.",
+    "introField": "The jobs you're assigned to.",
+    "loadError": "Some numbers couldn't load. Reload the page to try again.",
+    "newProject": "+ New project",
+    "cards": {
+      "active": "Active projects",
+      "activeNote": "Open projects, from intake to approval",
+      "awaitingCustomer": "Pending estimates",
+      "awaitingCustomerNote": "Proposals waiting for the customer",
+      "workOrders": "Work orders",
+      "workOrdersNote": "Open jobs for the crews",
+      "myWorkOrdersNote": "Open jobs assigned to you"
+    },
+    "recent": {
+      "title": "Recent projects",
+      "subtitle": "A quick look at the latest projects.",
+      "empty": "No projects yet. Start one with New project.",
+      "overdue": "Estimate overdue"
+    }
+  },
+  "projectStatus": {
+    "draft": "Draft",
+    "waiting_for_estimate": "Waiting for estimate",
+    "estimating": "Estimating",
+    "proposal_sent": "Proposal sent",
+    "approved": "Approved",
+    "cancelled": "Cancelled"
+  },
+  "projectType": {
+    "interior": "Interior",
+    "exterior": "Exterior",
+    "both": "Interior and exterior"
   },
   "roles": {
     "owner": "Owner",

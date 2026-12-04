@@ -5,15 +5,25 @@
 // The menu depends on the role (office vs. field). That's only convenience: the server enforces
 // permissions.
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { isOffice, useCurrentUser, useLogout } from '../api/useAuth.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import Logo from './Logo.jsx'
 
 const OFFICE_NAV = ['dashboard', 'projects', 'estimates', 'workOrders', 'customers']
-const FIELD_NAV = ['workOrders']
+const FIELD_NAV = ['dashboard', 'workOrders']
 
-export default function AppShell({ title, active = 'projects', children }) {
+// Menu items whose page exists in the React app. The rest stay plain labels until they're built.
+const NAV_ROUTES = {
+  dashboard: '/',
+  projects: '/projects',
+  estimates: '/estimates',
+  workOrders: '/work-orders',
+  customers: '/customers',
+}
+
+export default function AppShell({ title, active, children }) {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
   const logout = useLogout()
@@ -33,19 +43,29 @@ export default function AppShell({ title, active = 'projects', children }) {
         </div>
 
         <nav aria-label={t('nav.label')} className="flex-1 space-y-1 px-4 py-6">
-          {navItems.map((item) => (
-            <span
-              key={item}
-              aria-current={item === active ? 'page' : undefined}
-              className={`block border-l-2 px-4 py-3 text-sm ${
-                item === active
-                  ? 'border-champagne bg-sidebar-active font-medium text-white'
-                  : 'border-transparent text-sidebar-muted'
-              }`}
-            >
-              {t(`nav.${item}`)}
-            </span>
-          ))}
+          {navItems.map((item) => {
+            const current = item === active
+            const route = NAV_ROUTES[item]
+            const className = `block border-l-2 px-4 py-3 text-sm ${
+              current
+                ? 'border-champagne bg-sidebar-active font-medium text-white'
+                : 'border-transparent text-sidebar-muted'
+            }`
+            return route ? (
+              <Link
+                key={item}
+                to={route}
+                aria-current={current ? 'page' : undefined}
+                className={`focus-ring ${className} ${current ? '' : 'hover:text-white'}`}
+              >
+                {t(`nav.${item}`)}
+              </Link>
+            ) : (
+              <span key={item} className={className}>
+                {t(`nav.${item}`)}
+              </span>
+            )
+          })}
         </nav>
 
         <p className="border-t border-white/10 p-4 text-xs text-sidebar-muted">
@@ -56,8 +76,10 @@ export default function AppShell({ title, active = 'projects', children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* On narrow phones the title keeps its room and the controls wrap to a second row. */}
         <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-white px-5 py-4 sm:px-8">
-          {/* On phones the sidebar is hidden, so the logo moves up here */}
-          <Logo className="size-8 shrink-0 md:hidden" />
+          {/* On phones the sidebar is hidden, so the logo moves up here and leads home */}
+          <Link to="/" aria-label={t('nav.dashboard')} className="focus-ring shrink-0 md:hidden">
+            <Logo className="size-8" />
+          </Link>
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xs tracking-label text-muted uppercase">{t('brand.name')}</p>
             <p className="truncate text-xl font-semibold">{title}</p>
