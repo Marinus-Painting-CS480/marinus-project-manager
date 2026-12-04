@@ -36,6 +36,18 @@ class Estimate(models.Model):
         default=30,
         help_text="Suggested starting assumption only; editable per estimate.",
     )
+    material_allocation_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=10,
+        help_text="Share of the customer price allocated to materials.",
+    )
+    office_cost_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=10,
+        help_text="Share of the customer price allocated to office costs.",
+    )
     terms = models.TextField(blank=True, help_text="Contract terms shown to the customer.")
     prepared_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -58,15 +70,17 @@ class Estimate(models.Model):
         optional = sum((i.line_total for i in items if i.optional), ZERO)
         chosen = [i for i in items if not i.optional or i.id in selected]
         contract = sum((i.line_total for i in chosen), ZERO)
-        material = sum((to_money(i.estimated_material_cost) for i in chosen), ZERO)
         labor = to_money(contract * self.labor_allocation_percent / 100)
+        material = to_money(contract * self.material_allocation_percent / 100)
+        office = to_money(contract * self.office_cost_percent / 100)
         return {
             "base_total": to_money(base),
             "optional_total": to_money(optional),
             "contract_total": to_money(contract),
             "estimated_labor": labor,
             "estimated_material": to_money(material),
-            "estimated_margin": to_money(contract - labor - material),
+            "estimated_office_cost": office,
+            "estimated_margin": to_money(contract - labor - material - office),
         }
 
 

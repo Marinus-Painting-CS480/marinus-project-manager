@@ -39,7 +39,7 @@ Adding a new library, framework, or icon set needs team agreement first (see `AI
 
 ## 3. Design tokens
 
-Tokens are defined once in `frontend/src/index.css` under `@theme`. **Use them as Tailwind classes. Do not write raw hex colors or one-off font names.**
+Tokens are defined once in `frontend/src/index.css` under `@theme`. The active React app uses a monochrome palette: black accents and navigation, white cards, and a light-gray page surface. **Use them as Tailwind classes. Do not write raw hex colors or one-off font names.**
 
 | Token | Class examples | Use |
 |-------|----------------|-----|
@@ -57,7 +57,7 @@ Tokens are defined once in `frontend/src/index.css` under `@theme`. **Use them a
 
 **Adding a token:** change `index.css` in a PR and tell the team. Never create a parallel set of colors in another file.
 
-**Missing tokens to propose (not added yet):** a muted/secondary text color, a success color, and a visible focus-ring color. Until they exist, use the closest existing token and leave a comment.
+Shared controls live in `components/Button.jsx` and `components/Field.jsx`; prefer them over page-specific button and input styles. Cards and form surfaces use rounded corners and subtle borders.
 
 ## 4. Breakpoints
 
@@ -124,10 +124,10 @@ Follows CONTRIBUTING's workflow. Before opening a PR:
 
 ## 8. Open questions
 
-- Do we add the missing tokens (muted text, success, focus ring)? Who owns `index.css`?
+- Who owns `index.css`?
 - How do decimal amounts arrive from the API (string or number)?
 - Icon set, if any (needs team agreement).
-- Are the root-level HTML pages (`job-intake.html`, etc.) early mockups to be retired? (Assumption — confirm with Brad.)
+- The standalone root-level HTML files are legacy prototypes; active style work targets the React app.
 
 ---
 

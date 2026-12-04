@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 
 from django.utils import timezone
 from ninja import Field, Schema
@@ -53,6 +54,19 @@ class ProjectIn(Schema):
     project_type: ProjectType = ProjectType.INTERIOR
     notes: str = ""
     important_instructions: str = ""
+    site_contact_name: str = Field("", max_length=200)
+    site_contact_phone: str = Field("", max_length=40)
+    site_contact_email: str = Field("", max_length=254)
+    site_contact_preferred_method: Literal["", "phone", "text", "email"] = ""
+    occupancy_status: Literal["unknown", "occupied", "partially_occupied", "vacant"] = "unknown"
+    furniture_protection: str = ""
+    surface_condition: str = ""
+    repair_notes: str = ""
+    access_parking: str = ""
+    pets: str = ""
+    allowed_work_window: str = Field("", max_length=200)
+    color_notes: str = ""
+    quality_requirements: str = ""
     requested_start_date: date | None = None
     requested_end_date: date | None = None
     estimate_due_date: date | None = None
@@ -109,6 +123,19 @@ class ProjectOut(Schema):
     status: ProjectStatus
     notes: str
     important_instructions: str
+    site_contact_name: str
+    site_contact_phone: str
+    site_contact_email: str
+    site_contact_preferred_method: str
+    occupancy_status: str
+    furniture_protection: str
+    surface_condition: str
+    repair_notes: str
+    access_parking: str
+    pets: str
+    allowed_work_window: str
+    color_notes: str
+    quality_requirements: str
     requested_start_date: date | None
     requested_end_date: date | None
     estimate_due_date: date | None

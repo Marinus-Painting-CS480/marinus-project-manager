@@ -1,13 +1,13 @@
-// SCRUM-40 / SCRUM-42: sign in with email and password (Django session cookie, see docs/ARCHITECTURE.md).
-// No self sign-up or password reset: the owner creates accounts in the Django admin.
+// Sign in with email and password using Django's session cookie.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 
 import { ApiError } from '../api/client.js'
 import { useCurrentUser, useLogin } from '../api/useAuth.js'
+import Button from '../components/Button.jsx'
 import Field from '../components/Field.jsx'
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
 import Logo from '../components/Logo.jsx'
@@ -59,7 +59,7 @@ export default function LoginPage() {
         <form
           noValidate
           onSubmit={handleSubmit(onSubmit)}
-          className="flex w-full max-w-md flex-col gap-8 border border-line bg-white p-6 sm:p-10"
+          className="flex w-full max-w-md flex-col gap-8 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-10"
         >
           <div>
             <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
@@ -67,7 +67,10 @@ export default function LoginPage() {
           </div>
 
           {login.isError && (
-            <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-danger">
+            <p
+              role="alert"
+              className="rounded-xl border border-danger bg-white px-4 py-3 text-sm text-danger"
+            >
               {t(serverErrorKey(login.error))}
             </p>
           )}
@@ -107,15 +110,19 @@ export default function LoginPage() {
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={login.isPending}
-            className="focus-ring min-h-11 w-full bg-accent px-10 py-4 text-xs font-medium tracking-heading text-white uppercase transition-colors hover:bg-accent-dark disabled:opacity-60"
-          >
+          <Button type="submit" disabled={login.isPending} className="w-full uppercase">
             {login.isPending ? t('login.submitting') : t('login.submit')}
-          </button>
+          </Button>
 
-          <p className="text-sm text-muted">{t('login.help')}</p>
+          <div className="space-y-3 text-sm text-muted">
+            <p>{t('login.help')}</p>
+            <p>
+              {t('login.noAccount')}{' '}
+              <Link className="text-ink underline underline-offset-4" to="/signup">
+                {t('login.signUp')}
+              </Link>
+            </p>
+          </div>
         </form>
       </main>
     </div>

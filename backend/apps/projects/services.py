@@ -12,6 +12,19 @@ PROJECT_FIELDS = (
     "project_type",
     "notes",
     "important_instructions",
+    "site_contact_name",
+    "site_contact_phone",
+    "site_contact_email",
+    "site_contact_preferred_method",
+    "occupancy_status",
+    "furniture_protection",
+    "surface_condition",
+    "repair_notes",
+    "access_parking",
+    "pets",
+    "allowed_work_window",
+    "color_notes",
+    "quality_requirements",
     "requested_start_date",
     "requested_end_date",
     "estimate_due_date",
@@ -98,6 +111,8 @@ def submit_for_estimate(project: Project) -> Project:
         raise HttpError(409, "Only draft projects can be submitted for estimate.")
     if not project.areas.exists():
         raise HttpError(422, "Add at least one area before submitting.")
+    if not ScopeItem.objects.filter(area__project=project, included=True).exists():
+        raise HttpError(422, "Add at least one included scope item before submitting.")
     project.status = ProjectStatus.WAITING_FOR_ESTIMATE
     project.save(update_fields=["status", "updated_at"])
     return project

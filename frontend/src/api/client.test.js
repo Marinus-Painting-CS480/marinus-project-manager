@@ -60,6 +60,16 @@ describe('api client', () => {
     expect(error.message).toBe('Request failed (500)')
   })
 
+  it('sends the selected account type during signup', async () => {
+    await api.auth.signup({
+      name: 'Customer',
+      email: 'customer@example.test',
+      password: 'secure-pass',
+      role: 'customer',
+    })
+    expect(JSON.parse(fetch.mock.calls[1][1].body).role).toBe('customer')
+  })
+
   it('sends photos as FormData without a JSON Content-Type', async () => {
     await api.projects.uploadPhotos(7, [new File(['x'], 'wall.jpg')], 3)
     const options = fetch.mock.calls[1][1]
@@ -76,7 +86,13 @@ describe('api client', () => {
   // Every helper the pages will use: [call, expected URL, expected method]
   it.each([
     [(a) => a.auth.setLocale('es'), '/api/auth/me', 'PATCH'],
+    [
+      (a) => a.auth.signup({ name: 'New User', email: 'new@test.local', password: 'secure-pass' }),
+      '/api/auth/signup',
+      'POST',
+    ],
     [(a) => a.users.list('lead'), '/api/users?role=lead', 'GET'],
+    [(a) => a.users.updateRole(7, 'estimator'), '/api/users/7', 'PATCH'],
     [(a) => a.customers.create({ name: 'Test Customer' }), '/api/customers', 'POST'],
     [(a) => a.projects.list({ status: 'draft' }), '/api/projects?status=draft', 'GET'],
     [(a) => a.projects.summary(), '/api/projects/summary', 'GET'],
@@ -100,6 +116,14 @@ describe('api client', () => {
     [(a) => a.publicLinks.proposal('tok'), '/api/public/proposals/tok', 'GET'],
     [(a) => a.publicLinks.approve('tok', {}), '/api/public/proposals/tok/approve', 'POST'],
     [(a) => a.publicLinks.workOrder('tok'), '/api/public/work-orders/tok', 'GET'],
+    [(a) => a.customerPortal.proposals(), '/api/customer/portal/proposals', 'GET'],
+    [(a) => a.customerPortal.proposal(7), '/api/customer/portal/proposals/7', 'GET'],
+    [
+      (a) => a.customerPortal.approve(7, {}),
+      '/api/customer/portal/proposals/7/approve',
+      'POST',
+    ],
+    [(a) => a.customerPortal.workOrders(), '/api/customer/portal/work-orders', 'GET'],
   ])('helper %# calls the right URL and method', async (call, url, method) => {
     await call(api)
     const [lastUrl, options] = fetch.mock.calls.at(-1)

@@ -60,18 +60,23 @@ export const auth = {
   me: () => apiFetch('/auth/me'),
   login: (email, password) =>
     apiFetch('/auth/login', { method: 'POST', body: { email, password } }),
+  signup: ({ name, email, password, role = 'employee' }) =>
+    apiFetch('/auth/signup', { method: 'POST', body: { name, email, password, role } }),
   logout: () => apiFetch('/auth/logout', { method: 'POST' }),
   setLocale: (locale) => apiFetch('/auth/me', { method: 'PATCH', body: { locale } }),
 }
 
 export const users = {
   list: (role) => apiFetch(role ? `/users?role=${role}` : '/users'),
+  updateRole: (id, changes) => apiFetch(`/users/${id}`, { method: 'PATCH', body: changes }),
 }
 
 // ---- Intake ----
 export const customers = {
   search: (search = '') => apiFetch(`/customers?search=${encodeURIComponent(search)}`),
   create: (customer) => apiFetch('/customers', { method: 'POST', body: customer }),
+  get: (id) => apiFetch(`/customers/${id}`),
+  update: (id, customer) => apiFetch(`/customers/${id}`, { method: 'PUT', body: customer }),
 }
 
 export const projects = {
@@ -93,6 +98,10 @@ export const projects = {
 // ---- Estimating ----
 export const estimates = {
   tiers: () => apiFetch('/quality-tiers'),
+  manageTiers: () => apiFetch('/quality-tiers/manage'),
+  createTier: (tier) => apiFetch('/quality-tiers/manage', { method: 'POST', body: tier }),
+  updateTier: (id, tier) =>
+    apiFetch(`/quality-tiers/manage/${id}`, { method: 'PATCH', body: tier }),
   start: (projectId) => apiFetch(`/projects/${projectId}/estimate`, { method: 'POST' }),
   get: (id) => apiFetch(`/estimates/${id}`),
   save: (id, estimate) => apiFetch(`/estimates/${id}`, { method: 'PUT', body: estimate }),
@@ -120,4 +129,12 @@ export const publicLinks = {
   approve: (token, approval) =>
     apiFetch(`/public/proposals/${token}/approve`, { method: 'POST', body: approval }),
   workOrder: (token) => apiFetch(`/public/work-orders/${token}`),
+}
+
+export const customerPortal = {
+  proposals: () => apiFetch('/customer/portal/proposals'),
+  proposal: (id) => apiFetch(`/customer/portal/proposals/${id}`),
+  approve: (id, approval) =>
+    apiFetch(`/customer/portal/proposals/${id}/approve`, { method: 'POST', body: approval }),
+  workOrders: () => apiFetch('/customer/portal/work-orders'),
 }

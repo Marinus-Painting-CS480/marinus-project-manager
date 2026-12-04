@@ -95,6 +95,14 @@ describe('LoginPage', () => {
     expect(document.documentElement.lang).toBe('es')
   })
 
+  it('links people without an account to sign up', () => {
+    renderLogin()
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/signup',
+    )
+  })
+
   it('uses inputs that phones and password managers understand', () => {
     renderLogin()
     expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'username')

@@ -88,6 +88,13 @@ def start_estimate(project: Project, user) -> Estimate:
 def save_estimate(estimate: Estimate, data: EstimateIn, user) -> Estimate:
     if estimate.project.status in (ProjectStatus.APPROVED, ProjectStatus.CANCELLED):
         raise HttpError(409, "This estimate is closed because the project was approved.")
+    if (
+        data.labor_allocation_percent
+        + data.material_allocation_percent
+        + data.office_cost_percent
+        > 100
+    ):
+        raise HttpError(422, "Labor, materials, and office allocations cannot exceed 100%.")
     with transaction.atomic():
         if data.tier_id is None:
             estimate.tier = None
@@ -96,6 +103,8 @@ def save_estimate(estimate: Estimate, data: EstimateIn, user) -> Estimate:
             if estimate.tier is None:
                 raise HttpError(422, "Choose an active quality tier.")
         estimate.labor_allocation_percent = data.labor_allocation_percent
+        estimate.material_allocation_percent = data.material_allocation_percent
+        estimate.office_cost_percent = data.office_cost_percent
         estimate.terms = data.terms
         estimate.prepared_by = user
         estimate.save()
@@ -269,6 +278,68 @@ def ensure_open(proposal: Proposal):
         raise HttpError(410, "This proposal link has expired. Ask for a new link.")
 
 
+def _approve_locked(proposal, data: ApproveIn, ip_address, user_agent):
+    existing = Approval.objects.filter(proposal=proposal).first()
+    if existing is not None:
+        return existing, None
+    ensure_open(proposal)
+    if not data.accept_terms:
+        raise HttpError(422, "Please accept the terms to sign.")
+
+    snapshot = proposal.snapshot
+    optional_ids = {item["id"] for item in snapshot["items"] if item["optional"]}
+    selected = set(data.selected_optional_item_ids)
+    if not selected <= optional_ids:
+        raise HttpError(422, "Only optional items can be selected.")
+    accepted_items = [
+        item for item in snapshot["items"] if not item["optional"] or item["id"] in selected
+    ]
+    final_amount = sum((Decimal(item["line_total"]) for item in accepted_items), ZERO)
+    accepted_snapshot = {
+        **snapshot,
+        "items": accepted_items,
+        "selected_optional_item_ids": sorted(selected),
+        "final_amount": money_str(final_amount),
+    }
+
+    approval = Approval.objects.create(
+        proposal=proposal,
+        signer_name=data.signer_name.strip(),
+        signature=data.signature,
+        ip_address=ip_address,
+        user_agent=(user_agent or "")[:300],
+        selected_item_ids=sorted(selected),
+        accepted_snapshot=accepted_snapshot,
+        final_amount=final_amount,
+    )
+    proposal.status = ProposalStatus.APPROVED
+    proposal.save(update_fields=["status"])
+    proposal.estimate.proposals.filter(status=ProposalStatus.SENT).update(
+        status=ProposalStatus.SUPERSEDED
+    )
+    project = proposal.estimate.project
+    project.status = ProjectStatus.APPROVED
+    project.save(update_fields=["status", "updated_at"])
+
+    raw_work_order_token = new_token()
+    work_order = WorkOrder.objects.create(
+        project=project,
+        approval=approval,
+        customer_token_hash=hash_token(raw_work_order_token),
+    )
+    log_action(
+        None,
+        "proposal.approved",
+        approval,
+        new_values={
+            "signer_name": approval.signer_name,
+            "final_amount": money_str(final_amount),
+        },
+    )
+    log_action(None, "work_order.created", work_order)
+    return approval, raw_work_order_token
+
+
 def approve_proposal(raw_token: str, data: ApproveIn, ip_address, user_agent):
     """Returns (approval, raw work-order token or None if it was already approved)."""
     with transaction.atomic():
@@ -280,62 +351,18 @@ def approve_proposal(raw_token: str, data: ApproveIn, ip_address, user_agent):
         )
         if proposal is None:
             raise HttpError(404, "This link is not valid.")
-        existing = Approval.objects.filter(proposal=proposal).first()
-        if existing is not None:
-            return existing, None  # duplicate submit: same answer, no second work order
-        ensure_open(proposal)
-        if not data.accept_terms:
-            raise HttpError(422, "Please accept the terms to sign.")
+        return _approve_locked(proposal, data, ip_address, user_agent)
 
-        snapshot = proposal.snapshot
-        optional_ids = {item["id"] for item in snapshot["items"] if item["optional"]}
-        selected = set(data.selected_optional_item_ids)
-        if not selected <= optional_ids:
-            raise HttpError(422, "Only optional items can be selected.")
-        accepted_items = [
-            item for item in snapshot["items"] if not item["optional"] or item["id"] in selected
-        ]
-        final_amount = sum((Decimal(item["line_total"]) for item in accepted_items), ZERO)
-        accepted_snapshot = {
-            **snapshot,
-            "items": accepted_items,
-            "selected_optional_item_ids": sorted(selected),
-            "final_amount": money_str(final_amount),
-        }
 
-        approval = Approval.objects.create(
-            proposal=proposal,
-            signer_name=data.signer_name.strip(),
-            signature=data.signature,
-            ip_address=ip_address,
-            user_agent=(user_agent or "")[:300],
-            selected_item_ids=sorted(selected),
-            accepted_snapshot=accepted_snapshot,
-            final_amount=final_amount,
+def approve_customer_proposal(proposal_id: int, customer_id: int, data, ip_address, user_agent):
+    """Approve a proposal only if it belongs to the signed-in customer's record."""
+    with transaction.atomic():
+        proposal = (
+            Proposal.objects.select_for_update()
+            .select_related("estimate__project")
+            .filter(pk=proposal_id, estimate__project__customer_id=customer_id)
+            .first()
         )
-        proposal.status = ProposalStatus.APPROVED
-        proposal.save(update_fields=["status"])
-        proposal.estimate.proposals.filter(status=ProposalStatus.SENT).update(
-            status=ProposalStatus.SUPERSEDED
-        )
-        project = proposal.estimate.project
-        project.status = ProjectStatus.APPROVED
-        project.save(update_fields=["status", "updated_at"])
-
-        raw_work_order_token = new_token()
-        work_order = WorkOrder.objects.create(
-            project=project,
-            approval=approval,
-            customer_token_hash=hash_token(raw_work_order_token),
-        )
-        log_action(
-            None,
-            "proposal.approved",
-            approval,
-            new_values={
-                "signer_name": approval.signer_name,
-                "final_amount": money_str(final_amount),
-            },
-        )
-        log_action(None, "work_order.created", work_order)
-    return approval, raw_work_order_token
+        if proposal is None:
+            raise HttpError(404, "Proposal not found.")
+        return _approve_locked(proposal, data, ip_address, user_agent)

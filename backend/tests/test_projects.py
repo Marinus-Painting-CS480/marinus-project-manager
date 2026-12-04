@@ -34,6 +34,37 @@ def test_owner_creates_project_with_areas(api_client, owner):
     assert data["areas"][1]["scope_items"][0]["included"] is False
 
 
+def test_site_survey_fields_are_saved_and_validated(api_client, owner):
+    payload = new_project_payload(
+        site_contact_name="Casey",
+        site_contact_phone="555-0123",
+        site_contact_email="casey@example.test",
+        site_contact_preferred_method="text",
+        occupancy_status="partially_occupied",
+        furniture_protection="Cover furniture in the living room.",
+        surface_condition="Peeling paint on the south wall.",
+        repair_notes="Patch two nail holes before priming.",
+        access_parking="Use the east driveway; keep the garage clear.",
+        pets="One indoor cat.",
+        allowed_work_window="Weekdays, 8 AM to 4 PM.",
+        color_notes="Customer is choosing a hallway color.",
+        quality_requirements="Customer wants a smooth, washable finish.",
+    )
+    client = api_client(owner)
+    created = client.post_json("/api/projects", payload)
+    assert created.status_code == 201, created.content
+    data = created.json()
+    assert data["site_contact_preferred_method"] == "text"
+    assert data["occupancy_status"] == "partially_occupied"
+    assert data["repair_notes"] == "Patch two nail holes before priming."
+    assert data["color_notes"] == "Customer is choosing a hallway color."
+    assert data["quality_requirements"] == "Customer wants a smooth, washable finish."
+
+    payload["occupancy_status"] = "unknown-value"
+    invalid = client.post_json("/api/projects", payload)
+    assert invalid.status_code == 422
+
+
 def test_save_draft_updates_adds_and_removes(api_client, owner):
     client = api_client(owner)
     created = client.post_json("/api/projects", new_project_payload()).json()
@@ -87,6 +118,17 @@ def test_submit_for_estimate_and_queue_order(api_client, owner):
     queue = client.get("/api/projects?status=waiting_for_estimate&ordering=due_date").json()
     assert [p["title"] for p in queue] == ["Sooner", "Later"]
     assert client.post(f"/api/projects/{soon['id']}/submit").status_code == 409
+
+
+def test_project_requires_included_scope_before_estimate(api_client, owner):
+    client = api_client(owner)
+    project = client.post_json(
+        "/api/projects",
+        new_project_payload(areas=[{"name": "Living room", "scope_items": []}]),
+    ).json()
+    response = client.post(f"/api/projects/{project['id']}/submit")
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Add at least one included scope item before submitting."
 
 
 def test_overdue_flag(api_client, owner, submitted_project):

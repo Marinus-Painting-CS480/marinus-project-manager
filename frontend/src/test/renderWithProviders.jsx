@@ -24,6 +24,13 @@ export const fieldUser = {
   role: 'employee',
 }
 
+export const ownerUser = {
+  ...officeUser,
+  email: 'owner@test.local',
+  name: 'Test Owner',
+  role: 'owner',
+}
+
 export function renderWithProviders(ui, { route = '/', user } = {}) {
   const queryClient = createQueryClient()
   queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } })

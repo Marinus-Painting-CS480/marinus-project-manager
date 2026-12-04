@@ -18,7 +18,11 @@ export default function LanguageSwitch() {
   }
 
   return (
-    <div role="group" aria-label={t('language.label')} className="flex border border-line">
+    <div
+      role="group"
+      aria-label={t('language.label')}
+      className="flex rounded-xl border border-line bg-white p-1"
+    >
       {LANGUAGES.map((language) => {
         const active = i18n.resolvedLanguage === language
         return (
@@ -29,8 +33,8 @@ export default function LanguageSwitch() {
             aria-label={NAMES[language]}
             aria-pressed={active}
             onClick={() => choose(language)}
-            className={`focus-ring min-h-11 min-w-11 px-3 text-xs font-medium tracking-label uppercase ${
-              active ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+            className={`focus-ring min-h-11 min-w-11 rounded-lg px-3 text-xs font-medium tracking-label uppercase ${
+              active ? 'bg-accent text-white' : 'text-muted hover:bg-surface hover:text-ink'
             }`}
           >
             {language}

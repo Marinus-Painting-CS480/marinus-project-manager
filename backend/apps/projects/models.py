@@ -35,6 +35,19 @@ class ProjectStatus(models.TextChoices):
     CANCELLED = "cancelled", "Cancelled"
 
 
+class OccupancyStatus(models.TextChoices):
+    UNKNOWN = "unknown", "Unknown"
+    OCCUPIED = "occupied", "Occupied"
+    PARTIALLY_OCCUPIED = "partially_occupied", "Partially occupied"
+    VACANT = "vacant", "Vacant"
+
+
+class SiteContactMethod(models.TextChoices):
+    PHONE = "phone", "Phone"
+    TEXT = "text", "Text"
+    EMAIL = "email", "Email"
+
+
 # Intake (areas and scope) can be edited until the customer approves.
 EDITABLE_STATUSES = (
     ProjectStatus.DRAFT,
@@ -58,6 +71,25 @@ class Project(models.Model):
     important_instructions = models.TextField(
         blank=True, help_text="Shown first on every employee work order."
     )
+    site_contact_name = models.CharField(max_length=200, blank=True)
+    site_contact_phone = models.CharField(max_length=40, blank=True)
+    site_contact_email = models.EmailField(blank=True)
+    site_contact_preferred_method = models.CharField(
+        max_length=20, choices=SiteContactMethod.choices, blank=True
+    )
+    occupancy_status = models.CharField(
+        max_length=30, choices=OccupancyStatus.choices, default=OccupancyStatus.UNKNOWN
+    )
+    furniture_protection = models.TextField(blank=True)
+    surface_condition = models.TextField(blank=True)
+    repair_notes = models.TextField(blank=True)
+    access_parking = models.TextField(
+        blank=True, help_text="Do not store door, alarm, lockbox, or other access codes here."
+    )
+    pets = models.TextField(blank=True)
+    allowed_work_window = models.CharField(max_length=200, blank=True)
+    color_notes = models.TextField(blank=True)
+    quality_requirements = models.TextField(blank=True)
     requested_start_date = models.DateField(null=True, blank=True)
     requested_end_date = models.DateField(null=True, blank=True)
     estimate_due_date = models.DateField(null=True, blank=True)

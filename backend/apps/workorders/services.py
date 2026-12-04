@@ -18,7 +18,6 @@ from apps.accounts.models import Role, User
 from apps.accounts.permissions import FIELD_ROLES, is_office
 from apps.audit.models import log_action
 from apps.common.money import ZERO, to_money
-from apps.estimates.models import EstimateItem
 from apps.workorders.models import WorkOrder, WorkOrderAssignment, WorkOrderStatus
 
 SCHEDULE_FIELDS = (
@@ -106,24 +105,19 @@ def _financials(work_order):
     that were part of the signed scope."""
     approval = work_order.approval
     estimate = approval.proposal.estimate
-    signed_line_ids = [item["id"] for item in approval.accepted_snapshot["items"]]
-    material = sum(
-        (
-            to_money(cost)
-            for cost in EstimateItem.objects.filter(id__in=signed_line_ids).values_list(
-                "estimated_material_cost", flat=True
-            )
-        ),
-        ZERO,
-    )
     contract = to_money(approval.final_amount)
     labor = to_money(contract * estimate.labor_allocation_percent / Decimal(100))
+    material = to_money(contract * estimate.material_allocation_percent / Decimal(100))
+    office = to_money(contract * estimate.office_cost_percent / Decimal(100))
     return {
         "contract_amount": contract,
         "labor_allocation_percent": estimate.labor_allocation_percent,
+        "material_allocation_percent": estimate.material_allocation_percent,
+        "office_cost_percent": estimate.office_cost_percent,
         "estimated_labor": labor,
         "estimated_material": material,
-        "estimated_margin": to_money(contract - labor - material),
+        "estimated_office_cost": office,
+        "estimated_margin": to_money(contract - labor - material - office),
     }
 
 
@@ -149,6 +143,24 @@ def detail_view(work_order, user) -> dict:
         "status": work_order.status,
         "project": _project_ref(work_order),
         "important_instructions": project.important_instructions,
+        "site_survey": {
+            field: getattr(project, field)
+            for field in (
+                "site_contact_name",
+                "site_contact_phone",
+                "site_contact_email",
+                "site_contact_preferred_method",
+                "occupancy_status",
+                "furniture_protection",
+                "surface_condition",
+                "repair_notes",
+                "access_parking",
+                "pets",
+                "allowed_work_window",
+                "color_notes",
+                "quality_requirements",
+            )
+        },
         "tier": _tier(snapshot),
         "scope": _scope(snapshot, include_prices=office),
         "exclusions": snapshot.get("exclusions", []),
@@ -197,6 +209,11 @@ def detail_view(work_order, user) -> dict:
                 "is_person_in_charge": mine.is_person_in_charge,
                 "labor_budget": mine.labor_budget if show_budget else None,
                 "estimated_hours": mine.estimated_hours if show_budget else None,
+                "labor_amount": (
+                    _financials(work_order)["estimated_labor"]
+                    if user.role == Role.EMPLOYEE
+                    else None
+                ),
             }
     return view
 

@@ -6,7 +6,8 @@ from ninja import Router
 from ninja.errors import HttpError
 from ninja.throttling import AnonRateThrottle
 
-from apps.accounts.permissions import is_office, require_office
+from apps.accounts.models import Role
+from apps.accounts.permissions import is_office, require_office, require_roles
 from apps.audit.models import log_action
 from apps.common.tokens import hash_token, new_token
 from apps.estimates.services import absolute_url, work_order_path
@@ -16,6 +17,7 @@ from apps.workorders.schemas import (
     AssignmentsIn,
     ChangeNoteIn,
     CustomerLinkOut,
+    CustomerPortalWorkOrderOut,
     CustomerWorkOrderOut,
     ScheduleIn,
     WorkOrderOut,
@@ -94,6 +96,27 @@ def new_customer_link(request, work_order_id: int):
     log_action(request.user, "work_order.customer_link_rotated", work_order)
     path = work_order_path(raw_token)
     return {"path": path, "url": absolute_url(path)}
+
+
+@router.get(
+    "/customer/portal/work-orders",
+    response=list[CustomerPortalWorkOrderOut],
+    tags=["customer portal"],
+)
+def customer_portal_work_orders(request):
+    require_roles(request, Role.CUSTOMER)
+    if request.user.customer_id is None:
+        return []
+    work_orders = (
+        WorkOrder.objects.filter(project__customer_id=request.user.customer_id)
+        .select_related("project__customer", "approval")
+        .prefetch_related("assignments__user")
+        .order_by("-created_at")
+    )
+    return [
+        {"id": work_order.id, **services.customer_view(work_order)}
+        for work_order in work_orders
+    ]
 
 
 @router.get(

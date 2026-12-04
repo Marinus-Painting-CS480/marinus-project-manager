@@ -2,10 +2,44 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.accounts.models import Role, User
 from apps.estimates.models import Proposal, ProposalStatus
+from apps.audit.models import AuditLog
 from apps.projects.models import ProjectStatus
 from apps.workorders.models import WorkOrder
 from tests.conftest import token_from
+
+
+def test_owner_can_create_and_version_quality_tiers(api_client, owner, estimator):
+    owner_client = api_client(owner)
+    payload = {
+        "name": "Premium",
+        "description": "Marinus-approved finish wording.",
+        "active": True,
+    }
+    created = owner_client.post_json("/api/quality-tiers/manage", payload)
+    assert created.status_code == 201, created.content
+    tier = created.json()
+    assert tier["version"] == 1
+    assert tier["active"] is True
+
+    changed = owner_client.patch_json(
+        f"/api/quality-tiers/manage/{tier['id']}",
+        {**payload, "description": "Updated approved wording."},
+    )
+    assert changed.status_code == 200
+    assert changed.json()["version"] == 2
+    assert AuditLog.objects.filter(action="quality_tier.created").exists()
+    assert AuditLog.objects.filter(action="quality_tier.updated").exists()
+
+    inactive = owner_client.patch_json(
+        f"/api/quality-tiers/manage/{tier['id']}",
+        {**payload, "description": "Updated approved wording.", "active": False},
+    )
+    assert inactive.json()["version"] == 2
+    assert owner_client.get("/api/quality-tiers").json() == []
+    assert owner_client.get("/api/quality-tiers/manage").json()[0]["active"] is False
+    assert api_client(estimator).post_json("/api/quality-tiers/manage", payload).status_code == 403
 
 
 def test_estimate_is_prefilled_from_included_scope(api_client, owner, submitted_project):
@@ -23,8 +57,39 @@ def test_totals_are_calculated_on_the_server(priced_estimate):
     assert totals["optional_total"] == "250.00"
     assert totals["contract_total"] == "1250.00"
     assert totals["estimated_labor"] == "375.00"  # 30%
-    assert totals["estimated_material"] == "250.00"
-    assert totals["estimated_margin"] == "625.00"
+    assert totals["estimated_material"] == "125.00"  # 10%
+    assert totals["estimated_office_cost"] == "125.00"  # 10%
+    assert totals["estimated_margin"] == "625.00"  # remaining 50%
+
+
+def test_allocations_cannot_exceed_the_customer_price(api_client, owner, priced_estimate):
+    items = [
+        {
+            key: item[key]
+            for key in (
+                "id",
+                "scope_item_id",
+                "description",
+                "unit_price",
+                "quantity",
+                "optional",
+                "estimated_material_cost",
+            )
+        }
+        for item in priced_estimate["items"]
+    ]
+    response = api_client(owner).put_json(
+        f"/api/estimates/{priced_estimate['id']}",
+        {
+            "tier_id": priced_estimate["tier"]["id"],
+            "labor_allocation_percent": "80",
+            "material_allocation_percent": "20",
+            "office_cost_percent": "10",
+            "terms": priced_estimate["terms"],
+            "items": items,
+        },
+    )
+    assert response.status_code == 422
 
 
 def test_crew_cannot_see_estimates(api_client, employee, subcontractor, priced_estimate):
@@ -81,6 +146,76 @@ def test_customer_approval_creates_exactly_one_work_order(api_client, sent_propo
     assert again.status_code == 200
     assert again.json()["work_order_path"] is None
     assert WorkOrder.objects.count() == 1
+
+
+def test_customer_portal_is_scoped_to_linked_customer_and_allows_approval(
+    api_client, owner, sent_proposal, submitted_project
+):
+    customer_user = User.objects.create_user(
+        email="portal@test.local",
+        name="Portal Customer",
+        password="pw-12345-test",
+        role=Role.CUSTOMER,
+        customer=submitted_project.customer,
+    )
+    client = api_client(customer_user)
+    proposal_id = sent_proposal["proposal"]["id"]
+
+    proposals = client.get("/api/customer/portal/proposals")
+    assert proposals.status_code == 200
+    assert [proposal["id"] for proposal in proposals.json()] == [proposal_id]
+    detail = client.get(f"/api/customer/portal/proposals/{proposal_id}")
+    assert detail.status_code == 200
+    assert detail.json()["project_title"] == submitted_project.title
+
+    payload = {
+        "signer_name": "Portal Customer",
+        "signature": "Portal Customer",
+        "selected_optional_item_ids": [],
+        "accept_terms": True,
+    }
+    approval = client.post_json(
+        f"/api/customer/portal/proposals/{proposal_id}/approve", payload
+    )
+    assert approval.status_code == 200, approval.content
+    assert approval.json()["final_amount"] == "1000.00"
+    assert WorkOrder.objects.count() == 1
+    assert client.get("/api/customer/portal/work-orders").json()[0]["project"]["id"] == (
+        submitted_project.id
+    )
+
+    other_customer = User.objects.create_user(
+        email="other-portal@test.local",
+        name="Other Customer",
+        password="pw-12345-test",
+        role=Role.CUSTOMER,
+    )
+    other_client = api_client(other_customer)
+    assert other_client.get("/api/customer/portal/proposals").json() == []
+    assert (
+        other_client.get(f"/api/customer/portal/proposals/{proposal_id}").status_code == 404
+    )
+    assert api_client(owner).get("/api/customer/portal/proposals").status_code == 403
+    assert api_client().get("/api/customer/portal/proposals").status_code == 401
+
+
+def test_customer_portal_hides_expired_unapproved_proposals(
+    api_client, sent_proposal, submitted_project
+):
+    customer_user = User.objects.create_user(
+        email="expired-customer@test.local",
+        name="Portal Customer",
+        password="pw-12345-test",
+        role=Role.CUSTOMER,
+        customer=submitted_project.customer,
+    )
+    proposal = Proposal.objects.get(pk=sent_proposal["proposal"]["id"])
+    proposal.expires_at = timezone.now() - timedelta(days=1)
+    proposal.save(update_fields=["expires_at"])
+    client = api_client(customer_user)
+
+    assert client.get("/api/customer/portal/proposals").json() == []
+    assert client.get(f"/api/customer/portal/proposals/{proposal.id}").status_code == 404
 
 
 def test_selected_optional_items_are_added(api_client, sent_proposal):

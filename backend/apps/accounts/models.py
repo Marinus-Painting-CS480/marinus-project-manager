@@ -9,6 +9,7 @@ class Role(models.TextChoices):
     ESTIMATOR = "estimator", "Estimator"
     EMPLOYEE = "employee", "Employee"
     SUBCONTRACTOR = "subcontractor", "Subcontractor"
+    CUSTOMER = "customer", "Customer"
 
 
 class Locale(models.TextChoices):
@@ -44,11 +45,18 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """A person who signs in. Customers do not have accounts; they use private links."""
+    """A person who signs in, optionally linked to a customer profile."""
 
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=150)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.EMPLOYEE)
+    customer = models.OneToOneField(
+        "projects.Customer",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="account",
+    )
     locale = models.CharField(max_length=5, choices=Locale.choices, default=Locale.ENGLISH)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, help_text="Can sign in to the Django admin.")

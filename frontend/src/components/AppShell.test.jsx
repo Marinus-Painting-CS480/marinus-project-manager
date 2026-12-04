@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { auth } from '../api/client.js'
 import { ME_KEY } from '../api/queryClient.js'
-import { fieldUser, officeUser, renderWithProviders } from '../test/renderWithProviders.jsx'
+import {
+  fieldUser,
+  officeUser,
+  ownerUser,
+  renderWithProviders,
+} from '../test/renderWithProviders.jsx'
 import AppShell from './AppShell.jsx'
 
 describe('AppShell', () => {
@@ -22,8 +27,12 @@ describe('AppShell', () => {
 
   it('marks the current section in the sidebar, like the dashboard', () => {
     renderWithProviders(<AppShell title="Job intake" active="projects" />, { user: officeUser })
-    expect(screen.getByText('Projects')).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByText('Dashboard')).not.toHaveAttribute('aria-current')
+    for (const link of screen.getAllByRole('link', { name: 'Projects' })) {
+      expect(link).toHaveAttribute('aria-current', 'page')
+    }
+    for (const link of screen.getAllByRole('link', { name: 'Dashboard' })) {
+      expect(link).not.toHaveAttribute('aria-current')
+    }
   })
 
   it('shows who is signed in and their role', () => {
@@ -38,6 +47,29 @@ describe('AppShell', () => {
     for (const item of ['Dashboard', 'Projects', 'Estimates', 'Work Orders', 'Customers']) {
       expect(menu).toHaveTextContent(item)
     }
+  })
+
+  it('shows user management only to owners', () => {
+    const { unmount } = renderWithProviders(<AppShell title="Users" />, { user: ownerUser })
+    for (const link of screen.getAllByRole('link', { name: 'Users' })) {
+      expect(link).toHaveAttribute('href', '/users')
+    }
+    unmount()
+
+    renderWithProviders(<AppShell title="Job intake" />, { user: officeUser })
+    expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Quality tiers' })).not.toBeInTheDocument()
+  })
+
+  it('shows estimate-tier setup only to owners', () => {
+    const { unmount } = renderWithProviders(<AppShell title="Users" />, { user: ownerUser })
+    for (const link of screen.getAllByRole('link', { name: 'Quality tiers' })) {
+      expect(link).toHaveAttribute('href', '/settings/quality-tiers')
+    }
+    unmount()
+
+    renderWithProviders(<AppShell title="Job intake" />, { user: officeUser })
+    expect(screen.queryByRole('link', { name: 'Quality tiers' })).not.toBeInTheDocument()
   })
 
   it('gives painters and subcontractors only their work orders', () => {

@@ -5,23 +5,50 @@
 // The menu depends on the role (office vs. field). That's only convenience: the server enforces
 // permissions.
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
-import { isOffice, useCurrentUser, useLogout } from '../api/useAuth.js'
+import { isCustomer, isOffice, isOwner, useCurrentUser, useLogout } from '../api/useAuth.js'
+import Button from './Button.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import Logo from './Logo.jsx'
 
 const OFFICE_NAV = ['dashboard', 'projects', 'estimates', 'workOrders', 'customers']
 const FIELD_NAV = ['workOrders']
+const CUSTOMER_NAV = ['customerPortal']
+const NAV_PATHS = {
+  dashboard: '/dashboard',
+  projects: '/projects',
+  estimates: '/estimates',
+  workOrders: '/work-orders',
+  customers: '/customers',
+  users: '/users',
+  qualityTiers: '/settings/quality-tiers',
+  customerPortal: '/customer/portal',
+}
+
+function navClass(item, active) {
+  return `block rounded-xl px-4 py-3 text-sm transition-colors ${
+    item === active
+      ? 'bg-sidebar-active font-medium text-white'
+      : 'text-sidebar-muted hover:bg-sidebar-active hover:text-white'
+  }`
+}
 
 export default function AppShell({ title, active = 'projects', children }) {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
   const logout = useLogout()
-  const navItems = isOffice(user) ? OFFICE_NAV : FIELD_NAV
+  const navItems = isCustomer(user)
+    ? CUSTOMER_NAV
+    : isOffice(user)
+    ? isOwner(user)
+      ? [...OFFICE_NAV, 'users', 'qualityTiers']
+      : OFFICE_NAV
+    : FIELD_NAV
 
   return (
     <div className="flex min-h-dvh bg-surface">
-      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar text-white md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col rounded-r-3xl bg-sidebar text-white md:flex">
         <div className="flex items-center gap-3 border-b border-white/10 px-6 py-8">
           <Logo className="size-10 shrink-0" />
           <div>
@@ -33,19 +60,16 @@ export default function AppShell({ title, active = 'projects', children }) {
         </div>
 
         <nav aria-label={t('nav.label')} className="flex-1 space-y-1 px-4 py-6">
-          {navItems.map((item) => (
-            <span
+          {navItems.map((item) =>
+            <Link
               key={item}
+              to={NAV_PATHS[item]}
               aria-current={item === active ? 'page' : undefined}
-              className={`block border-l-2 px-4 py-3 text-sm ${
-                item === active
-                  ? 'border-champagne bg-sidebar-active font-medium text-white'
-                  : 'border-transparent text-sidebar-muted'
-              }`}
+              className={navClass(item, active)}
             >
               {t(`nav.${item}`)}
-            </span>
-          ))}
+            </Link>,
+          )}
         </nav>
 
         <p className="border-t border-white/10 p-4 text-xs text-sidebar-muted">
@@ -55,7 +79,7 @@ export default function AppShell({ title, active = 'projects', children }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* On narrow phones the title keeps its room and the controls wrap to a second row. */}
-        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-white px-5 py-4 sm:px-8">
+        <header className="sticky top-0 z-10 mx-3 mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-sm sm:mx-5 sm:mt-5 sm:px-6">
           {/* On phones the sidebar is hidden, so the logo moves up here */}
           <Logo className="size-8 shrink-0 md:hidden" />
           <div className="min-w-0 flex-1 basis-40">
@@ -71,15 +95,35 @@ export default function AppShell({ title, active = 'projects', children }) {
               </div>
             )}
             <LanguageSwitch />
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={() => logout.mutate()}
               disabled={logout.isPending}
-              className="focus-ring min-h-11 shrink-0 border border-ink px-3 text-xs font-medium tracking-label uppercase transition-colors hover:bg-ink hover:text-white disabled:opacity-60 sm:px-4"
+              className="shrink-0 px-3 text-xs tracking-label uppercase sm:px-4"
             >
               {logout.isPending ? t('auth.loggingOut') : t('auth.logout')}
-            </button>
+            </Button>
           </div>
+          <nav
+            aria-label={t('nav.mobileLabel')}
+            className="flex w-full gap-2 overflow-x-auto md:hidden"
+          >
+            {navItems.map((item) => (
+                <Link
+                  key={item}
+                  to={NAV_PATHS[item]}
+                  aria-current={item === active ? 'page' : undefined}
+                  className={`shrink-0 rounded-xl px-3 py-2 text-sm ${
+                    item === active
+                      ? 'bg-ink font-medium text-white'
+                      : 'bg-surface text-muted hover:text-ink'
+                  }`}
+                >
+                  {t(`nav.${item}`)}
+                </Link>
+              ))}
+          </nav>
         </header>
 
         <main className="w-full max-w-4xl flex-1 px-5 py-8 sm:px-8 sm:py-10">{children}</main>

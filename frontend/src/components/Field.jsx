@@ -9,7 +9,7 @@ export default function Field({ label, name, as = 'input', className = '', child
       <span className="text-xs font-medium tracking-label text-muted uppercase">{label}</span>
       <Tag
         name={name}
-        className="rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-2 text-base placeholder:text-muted focus:border-accent focus-ring"
+        className="min-h-11 rounded-xl border border-line-strong bg-white px-3 py-2 text-base shadow-sm placeholder:text-muted focus:border-accent focus-ring"
         {...props}
       >
         {children}

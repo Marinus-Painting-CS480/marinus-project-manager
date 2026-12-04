@@ -12,6 +12,13 @@ class QualityTierOut(Schema):
     name: str
     description: str
     version: int
+    active: bool
+
+
+class QualityTierIn(Schema):
+    name: str = Field(..., min_length=1, max_length=80)
+    description: str = Field(..., min_length=1)
+    active: bool = True
 
 
 class EstimateItemIn(Schema):
@@ -27,6 +34,10 @@ class EstimateItemIn(Schema):
 class EstimateIn(Schema):
     tier_id: int | None = None
     labor_allocation_percent: Decimal = Field(Decimal("30"), ge=0, le=100, decimal_places=2)
+    material_allocation_percent: Decimal = Field(
+        Decimal("10"), ge=0, le=100, decimal_places=2
+    )
+    office_cost_percent: Decimal = Field(Decimal("10"), ge=0, le=100, decimal_places=2)
     terms: str = ""
     items: list[EstimateItemIn] = []
 
@@ -53,6 +64,7 @@ class TotalsOut(Schema):
     contract_total: Decimal
     estimated_labor: Decimal
     estimated_material: Decimal
+    estimated_office_cost: Decimal
     estimated_margin: Decimal
 
 
@@ -84,6 +96,8 @@ class EstimateOut(Schema):
     project_status: str
     tier: QualityTierOut | None
     labor_allocation_percent: Decimal
+    material_allocation_percent: Decimal
+    office_cost_percent: Decimal
     terms: str
     items: list[EstimateItemOut]
     totals: TotalsOut
@@ -117,6 +131,24 @@ class PublicProposalOut(Schema):
     expires_at: datetime | None
     snapshot: dict[str, Any]
     approval: ApprovalSummaryOut | None
+
+    @staticmethod
+    def resolve_approval(obj):
+        return getattr(obj, "approval", None)
+
+
+class CustomerProposalOut(Schema):
+    id: int
+    project_title: str
+    version: int
+    status: str
+    expires_at: datetime | None
+    snapshot: dict[str, Any]
+    approval: ApprovalSummaryOut | None
+
+    @staticmethod
+    def resolve_project_title(obj):
+        return obj.estimate.project.title
 
     @staticmethod
     def resolve_approval(obj):

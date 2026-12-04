@@ -65,11 +65,15 @@ pip install -r requirements-dev.txt
 cp .env.example .env             # Windows: copy .env.example .env
 python manage.py migrate
 python manage.py createsuperuser # your own local admin account
-python manage.py seed_demo --password demo-pass-123   # optional: demo users + sample job
+python manage.py seed_demo --password "<choose-a-local-test-password>" # optional demo dataset
 python manage.py runserver
 ```
 
-The backend runs at http://localhost:8000. API docs: http://localhost:8000/api/docs. Admin: http://localhost:8000/admin.
+The demo seed creates test accounts, customers, projects in several workflow stages, estimates,
+proposals, and an assigned work order. All demo accounts share the supplied password. The backend
+runs at http://localhost:8000. API docs: http://localhost:8000/api/docs. Admin:
+http://localhost:8000/admin.
+Create the first owner account with `createsuperuser`. After starting the frontend, team members can sign up as employees at `/signup`; owners can manage roles at `/users`.
 
 ### 3. Frontend
 

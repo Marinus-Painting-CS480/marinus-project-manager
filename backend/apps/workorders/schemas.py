@@ -28,6 +28,7 @@ class MyAssignmentOut(Schema):
     is_person_in_charge: bool
     labor_budget: Decimal | None
     estimated_hours: Decimal | None
+    labor_amount: Decimal | None
 
 
 class ScopeLineOut(Schema):
@@ -102,8 +103,11 @@ class ChangeNoteOut(Schema):
 class FinancialsOut(Schema):
     contract_amount: Decimal
     labor_allocation_percent: Decimal
+    material_allocation_percent: Decimal
+    office_cost_percent: Decimal
     estimated_labor: Decimal
     estimated_material: Decimal
+    estimated_office_cost: Decimal
     estimated_margin: Decimal
 
 
@@ -113,6 +117,22 @@ class ProjectRefOut(Schema):
     site_address: str
     project_type: str
     customer_name: str
+
+
+class SiteSurveyOut(Schema):
+    site_contact_name: str
+    site_contact_phone: str
+    site_contact_email: str
+    site_contact_preferred_method: str
+    occupancy_status: str
+    furniture_protection: str
+    surface_condition: str
+    repair_notes: str
+    access_parking: str
+    pets: str
+    allowed_work_window: str
+    color_notes: str
+    quality_requirements: str
 
 
 class WorkOrderSummaryOut(Schema):
@@ -130,6 +150,7 @@ class WorkOrderOut(Schema):
     status: WorkOrderStatus
     project: ProjectRefOut
     important_instructions: str
+    site_survey: SiteSurveyOut
     tier: TierOut
     scope: list[ScopeAreaOut]
     exclusions: list[ExclusionOut]
@@ -156,6 +177,10 @@ class CustomerWorkOrderOut(Schema):
     exclusions: list[ExclusionOut]
     schedule: ScheduleOut
     crew: list[CrewMemberOut]
+
+
+class CustomerPortalWorkOrderOut(CustomerWorkOrderOut):
+    id: int
 
 
 class ScheduleIn(Schema):

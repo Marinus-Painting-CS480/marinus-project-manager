@@ -1,22 +1,27 @@
 """Estimates and proposals (office staff), plus the customer's public proposal link."""
 
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from ninja import Router
 from ninja.errors import HttpError
 from ninja.throttling import AnonRateThrottle
 
-from apps.accounts.permissions import require_office
+from apps.accounts.models import Role
+from apps.accounts.permissions import require_office, require_owner, require_roles
 from apps.audit.models import log_action
 from apps.estimates import services
 from apps.estimates.models import Estimate, Proposal, ProposalStatus, QualityTier
 from apps.estimates.schemas import (
     ApproveIn,
     ApproveOut,
+    CustomerProposalOut,
     EstimateIn,
     EstimateOut,
     ProposalLinkOut,
     ProposalOut,
     PublicProposalOut,
+    QualityTierIn,
     QualityTierOut,
 )
 from apps.projects.models import Project
@@ -41,6 +46,60 @@ def list_quality_tiers(request):
     """Active tiers. Office staff edit the wording in the Django admin."""
     require_office(request)
     return QualityTier.objects.filter(active=True)
+
+
+@router.get("/quality-tiers/manage", response=list[QualityTierOut], tags=["estimates"])
+def manage_quality_tiers(request):
+    """Owner-only editor list, including inactive tiers."""
+    require_owner(request)
+    return QualityTier.objects.all()
+
+
+@router.post("/quality-tiers/manage", response={201: QualityTierOut}, tags=["estimates"])
+def create_quality_tier(request, payload: QualityTierIn):
+    require_owner(request)
+    name = payload.name.strip()
+    description = payload.description.strip()
+    if not name or not description:
+        raise HttpError(422, "Enter a tier name and description.")
+    tier = QualityTier.objects.create(
+        name=name,
+        description=description,
+        active=payload.active,
+        sequence=QualityTier.objects.count(),
+    )
+    log_action(
+        request.user,
+        "quality_tier.created",
+        tier,
+        new_values={"name": tier.name, "version": tier.version, "active": tier.active},
+    )
+    return 201, tier
+
+
+@router.patch("/quality-tiers/manage/{tier_id}", response=QualityTierOut, tags=["estimates"])
+def update_quality_tier(request, tier_id: int, payload: QualityTierIn):
+    require_owner(request)
+    tier = get_object_or_404(QualityTier, pk=tier_id)
+    name = payload.name.strip()
+    description = payload.description.strip()
+    if not name or not description:
+        raise HttpError(422, "Enter a tier name and description.")
+    old_values = {"name": tier.name, "version": tier.version, "active": tier.active}
+    if tier.name != name or tier.description != description:
+        tier.version += 1
+    tier.name = name
+    tier.description = description
+    tier.active = payload.active
+    tier.save()
+    log_action(
+        request.user,
+        "quality_tier.updated",
+        tier,
+        old_values=old_values,
+        new_values={"name": tier.name, "version": tier.version, "active": tier.active},
+    )
+    return tier
 
 
 @router.post("/projects/{project_id}/estimate", response=EstimateOut, tags=["estimates"])
@@ -104,6 +163,72 @@ def revoke_proposal(request, proposal_id: int):
     proposal.save(update_fields=["status"])
     log_action(request.user, "proposal.revoked", proposal)
     return proposal
+
+
+# ---------- Signed-in customer portal ----------
+
+
+def _customer_proposals(request):
+    require_roles(request, Role.CUSTOMER)
+    if request.user.customer_id is None:
+        return Proposal.objects.none()
+    return (
+        Proposal.objects.filter(
+            estimate__project__customer_id=request.user.customer_id,
+            status__in=(ProposalStatus.SENT, ProposalStatus.APPROVED),
+        )
+        .filter(
+            Q(status=ProposalStatus.APPROVED)
+            | Q(expires_at__isnull=True)
+            | Q(expires_at__gt=timezone.now())
+        )
+        .select_related("estimate__project", "approval")
+        .order_by("-created_at")
+    )
+
+
+@router.get(
+    "/customer/portal/proposals",
+    response=list[CustomerProposalOut],
+    tags=["customer portal"],
+)
+def customer_proposals(request):
+    return _customer_proposals(request)
+
+
+@router.get(
+    "/customer/portal/proposals/{proposal_id}",
+    response=CustomerProposalOut,
+    tags=["customer portal"],
+)
+def customer_proposal(request, proposal_id: int):
+    return get_object_or_404(_customer_proposals(request), pk=proposal_id)
+
+
+@router.post(
+    "/customer/portal/proposals/{proposal_id}/approve",
+    response=ApproveOut,
+    tags=["customer portal"],
+)
+def approve_customer_proposal(request, proposal_id: int, payload: ApproveIn):
+    require_roles(request, Role.CUSTOMER)
+    if request.user.customer_id is None:
+        raise HttpError(403, "Your account has not been linked to a customer record.")
+    approval, raw_work_order_token = services.approve_customer_proposal(
+        proposal_id,
+        request.user.customer_id,
+        payload,
+        ip_address=request.META.get("REMOTE_ADDR"),
+        user_agent=request.META.get("HTTP_USER_AGENT"),
+    )
+    return {
+        "signer_name": approval.signer_name,
+        "signed_at": approval.signed_at,
+        "final_amount": approval.final_amount,
+        "work_order_path": (
+            services.work_order_path(raw_work_order_token) if raw_work_order_token else None
+        ),
+    }
 
 
 # ---------- Public: customer proposal link (no account) ----------
